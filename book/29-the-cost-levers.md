@@ -14,7 +14,7 @@ It is worth saying plainly why this part of the book exists at all. Among people
 | Unique per-call input | 1× | No | Trim only if it never enters a cache block |
 | Model output | ~5× input | **Never** | **Cut first.** |
 
-Illustrative arithmetic on Sonnet 5.5 pricing ($2 in, $10 out, $0.10 cache read per M tokens): 300 calls a day through a cached 1,500-token system prompt cost about **$0.05/day** in cache reads. The same 300 calls each padding the answer with 300 tokens of prose cost **$0.90/day** in output. The padding costs about twenty times the “bloat” everyone tries to optimise.
+Illustrative arithmetic on Sonnet 5.6 pricing ($2 in, $10 out, $0.10 cache read per M tokens): 300 calls a day through a cached 1,500-token system prompt cost about **$0.05/day** in cache reads. The same 300 calls each padding the answer with 300 tokens of prose cost **$0.90/day** in output. The padding costs about twenty times the “bloat” everyone tries to optimise.
 
 ## Prompt caching: the mechanics
 
@@ -24,7 +24,7 @@ A prompt cache is a **prefix match on exact bytes**. Anything that changes above
 | --- | --- |
 | 5-minute cache write | **1.25×** |
 | 1-hour cache write | **2×** — set `"cache_control": {"type":"ephemeral","ttl":"1h"}` |
-| Cache read | **0.1×** on most models — **0.05×** on Opus 5.5 and Sonnet 5.5, **0.025×** on Fable 5.2: a 90–97.5% discount on reused input |
+| Cache read | **0.1×** on most models — **0.05×** on Opus and Sonnet 5.5 and 5.6, **0.025×** on Fable 5.2: a 90–97.5% discount on reused input |
 | Batch API | **0.5×** — and it **stacks** with caching |
 
 > **Key — The cache-stable prefix rule**
@@ -32,7 +32,9 @@ A prompt cache is a **prefix match on exact bytes**. Anything that changes above
 > 1. Freeze system prompt + tool schemas **before** the cache marker.
 > 2. Put dynamic fields **after** it.
 > 3. Never rewrite text that already sits inside a cached block mid-session.
-> 4. Verify with `usage.cache_read_input_tokens` on call 2+ of an identical prefix. Zero means the prefix is changing, or shorter than the model minimum — **512 tokens on Fable 5.2, Opus 5.5, Opus 5, Sonnet 5.5 and Haiku 5.5**, 1,024 on Opus 4.8 and Sonnet 5, 2,048 on Opus 4.7, 4,096 on Opus 4.6 and Haiku 4.5. Shorter prefixes silently don’t cache, with no error.
+> 4. Verify with `usage.cache_read_input_tokens` on call 2+ of an identical prefix. Zero means the prefix is changing, or shorter than the model minimum — **512 tokens on Fable 5.2, Opus 5 and later, Sonnet 5.5 and later, and Haiku 5.5**, 1,024 on Opus 4.8 and Sonnet 5, 2,048 on Opus 4.7, 4,096 on Opus 4.6 and Haiku 4.5. Shorter prefixes silently don’t cache, with no error.
+
+On Opus 5.6 and Sonnet 5.6 a changed prefix can cost more than money: edit it before a replayed thinking block and the API returns a 400. → Ch. [27](27-model-tiers.md)
 
 If reads stay at zero: diff the serialised request body between call 1 and call 2. Anything that changed above the marker is the bug. Note also that a prefix you call _once_ pays the write premium with no read to offset it — caching a one-shot prompt makes it more expensive.
 
@@ -66,11 +68,11 @@ Three rules that survive contact with production:
 
 | Lever | Discount | Caveat |
 | --- | --- | --- |
-| **Tier routing** | Up to 80:1 | Requires the work to actually be separable. → Ch. 27 |
+| **Tier routing** | Up to 80:1 | Requires the work to actually be separable. → Ch. [27](27-model-tiers.md) |
 | **Prompt caching** | 90–97.5% on reused input | Byte-fragile; needs a stable prefix |
 | **Batch processing** | 50%, stacks with caching | Latency-tolerant work only |
 | **Output budgets** | Measured up to 80% of tokens | Watch for truncated answers |
-| **Context engineering** | >50% measured on SWE-bench Verified | The one that also improves quality. → Ch. 03 |
+| **Context engineering** | >50% measured on SWE-bench Verified | The one that also improves quality. → Ch. [03](03-the-context-window.md) |
 
 Inside Claude Code these are harness decisions, not API parameters. A subagent on Haiku _is_ tier routing. `/clear` between tasks _is_ context engineering. A lean `CLAUDE.md` _is_ a stable prefix.
 
@@ -85,3 +87,7 @@ Inside Claude Code these are harness decisions, not API parameters. A subagent o
 > **Note — Measure before and after, on one thing**
 >
 > Apply an output budget to one noisy endpoint this week, keep the prefix byte-stable, and compare `output_tokens` and `cache_read_input_tokens` before and after. Optimising a whole system at once produces a number you cannot attribute to anything.
+
+---
+
+[← Effort, thinking, and fast mode](28-effort-thinking-and-fast-mode.md) · [Contents](../README.md) · [Evals →](30-evals.md)

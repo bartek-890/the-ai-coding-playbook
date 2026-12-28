@@ -7,7 +7,7 @@ This is a book about a **harness**, not a model. Claude Code is the runtime arou
 
 An engineer who has already installed Claude Code, run a few sessions, and hit the ceiling: the agent forgets instructions halfway through, ignores `CLAUDE.md`, burns tokens on files nobody asked for, or declares work “done” that isn’t. You do not need to be an AI researcher. You do need to be comfortable in a terminal and to have opinions about your own codebase.
 
-If you have never opened Claude Code, read Part I and Chapter 18, run one session, then come back. The rest of the book will land better with one real session behind it.
+If you have never opened Claude Code, read Part I and Chapter [18](18-explore-plan-implement-commit.md), run one session, then come back. The rest of the book will land better with one real session behind it.
 
 ## What you should be able to do afterwards
 
@@ -38,11 +38,11 @@ Parts I–III are reference: read once, return often. Part IV is procedural — 
 | Bordered **PROMPT** block | Text to paste into Claude Code verbatim |
 | Bordered box, red edge | A failure mode that costs real time |
 | `inline mono` | An exact string: command, flag, filename, or setting key |
-| → Ch. 12 | Cross-reference to another chapter in this book |
+| → Ch. [12](12-skills.md) | Cross-reference to another chapter in this book |
 
 > **Warning — Version note — read this one**
 >
-> Claude Code ships multiple releases per week. Every version-gated fact in this book is marked with the version that introduced it (for example, v2.1.187+). Behaviour described without a gate was current in **v2.1.332, November 2026**. Two things age fastest: model names with prices, and any count of built-in tools or commands. When a number in this book disagrees with `/help`, `/context`, or `claude --help` on your machine, your machine is right.
+> Claude Code ships multiple releases per week. Every version-gated fact in this book is marked with the version that introduced it (for example, v2.1.187+). Behaviour described without a gate was current in **v2.1.358, December 2026**. Two things age fastest: model names with prices, and any count of built-in tools or commands. When a number in this book disagrees with `/help`, `/context`, or `claude --help` on your machine, your machine is right.
 
 > **Note — A word on where the facts come from**
 >
@@ -52,4 +52,8 @@ Parts I–III are reference: read once, return often. Part IV is procedural — 
 > - **Measured practice** supplies the thresholds: Anthropic’s own engineering write-ups plus published practitioner numbers. The ~84% drop in permission prompts from sandboxing. The 150–200 instruction adherence ceiling. The 85% cut in upfront tool tokens Anthropic measured for deferred tool loading on the API — the same pattern Claude Code applies to MCP.
 > - **Judgement** supplies the ordering — which lever to pull first.
 >
-> Appendix F opens with those three numbers, each with its source, what it actually measured, and how far it travels — two are Anthropic’s own published figures, the third is a practitioner rule of thumb and is labelled as one. The rest of the appendix lists everything else. Judgement is mine, and where I am less sure I say so.
+> [Appendix F](appendix-f-sources.md) opens with those three numbers, each with its source, what it actually measured, and how far it travels — two are Anthropic’s own published figures, the third is a practitioner rule of thumb and is labelled as one. The rest of the appendix lists everything else. Judgement is mine, and where I am less sure I say so.
+
+---
+
+[Contents](../README.md) · [The agentic loop →](01-the-agentic-loop.md)

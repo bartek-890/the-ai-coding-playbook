@@ -30,8 +30,8 @@ If you memorise five keys, memorise these: `Esc` interrupts, `Esc Esc` rewinds, 
 | `←` on an empty prompt | Background this session and open **agent view** (`claude agents`). `leftArrowOpensAgents: false` turns it off. |
 | `Ctrl+G` / `Ctrl+X Ctrl+E` | Open the prompt — or the proposed plan — in `$EDITOR`. **The single most underused key in Claude Code.** |
 | `Option+P` / `Alt+P` | Switch model without clearing your prompt. |
-| `Option+T` / `Alt+T` | Toggle extended thinking. No effect on Opus 5.5, Sonnet 5.5, Haiku 5.5, or the Fable models, which always think. |
-| `Option+O` / `Alt+O` | Toggle fast mode. → Ch. 28 |
+| `Option+T` / `Alt+T` | Toggle extended thinking. No effect on Opus and Sonnet 5.5 and later, Haiku 5.5, or the Fable models, which always think. |
+| `Option+O` / `Alt+O` | Toggle fast mode. → Ch. [28](28-effort-thinking-and-fast-mode.md) |
 | `Ctrl+V` / `Cmd+V` / `Alt+V` | Paste an image from the clipboard. Inserts an `[Image #N]` chip you can reference positionally. |
 | `?` on empty input | Toggle the shortcut help panel. |
 
@@ -76,3 +76,7 @@ If you memorise five keys, memorise these: `Esc` interrupts, `Esc Esc` rewinds, 
 > **Key — Vim mode exists**
 >
 > Set `editorMode: "vim"` in settings, or `/config` → **Editor mode**. The old `/vim` toggle was removed in v2.1.92. You get NORMAL and INSERT modes with the expected navigation (`h j k l`, `w b e`, `0 $ ^`, `gg G`), editing (`x d c y p`, `dd`, `D C`, `. u`), text objects (`iw`, `aw`, `i"`, `i(`), and visual mode. INSERT-mode key sequences are remappable (`vimInsertModeRemaps`, user settings only). Worth it only if vim is already muscle memory.
+
+---
+
+[← Permission modes and the sandbox ladder](05-permission-modes-and-the-sandbox-ladder.md) · [Contents](../README.md) · [The five prefixes →](07-the-five-prefixes.md)

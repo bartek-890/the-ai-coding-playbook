@@ -79,6 +79,8 @@ claude plugin validate
 
 The highest-value install for most people is a **code-intelligence (LSP) plugin** for their language. It gives Claude real symbol navigation and automatic error detection after edits, which is categorically better than grep for “who calls this?” and removes a whole class of hallucinated API usage.
 
+For a plugin that is not in a marketplace you have added, type `/plugin install your-org/deploy-helper` — a GitHub `owner/repo`, an `https://` clone address, or a `git@` one (v2.1.337). It installs **without a confirmation step**, so clone the repository and read it first.
+
 Before you install, the **Marketplaces** tab in `/plugin` shows a context-cost estimate for plugins in Anthropic’s official marketplace. Every enabled plugin puts its skill, agent, and command descriptions in context on every turn, even in sessions that never use it; the **Installed** tab’s **Not used recently** group lists candidates, and `claude plugin disable` stops one without uninstalling it.
 
 ## Mods: plugins that run inside Claude Code
@@ -104,6 +106,7 @@ A **mod** (v2.1.287; on by default) is a plugin whose `hooks/` directory carries
 | `disableSideloadFlags` (managed) | Reject `--plugin-dir` / `--plugin-url` / MCP override flags |
 | Force-enable / force-disable | Managed settings win — `--plugin-dir` cannot override them |
 | `extraKnownMarketplaces` (managed) | On or after 2026-11-30, declared marketplaces auto-update by default (announced in v2.1.331); opt one out with `"autoUpdate": false` on its entry |
+| `pluginRedirects` (managed) | Move users from a plugin to a vetted copy in a marketplace you manage, keeping its enabled state and non-secret options v2.1.352 |
 
 > **Warning — A plugin is code you are running**
 >
@@ -131,3 +134,7 @@ A **mod** (v2.1.287; on by default) is a plugin whose `hooks/` directory carries
 4. **Test, then delete the originals**
 
    Project and user `.claude/agents/` definitions **override same-named plugin agents**, so the plugin version only takes effect once the originals are gone. Skills are different: both the bare `/name` and the namespaced `/plugin-name:name` stay available side by side.
+
+---
+
+[← MCP](15-mcp.md) · [Contents](../README.md) · [settings.json →](17-settings-json.md)

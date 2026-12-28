@@ -31,3 +31,7 @@ _Appendix E_
 - **Startup tax** — Tokens loaded into the window before your first message, paid on every new session.
 - **Subagent** — A delegated agent running in its own context window, returning only a summary.
 - **Verifiable completion condition** — A stop rule with one measurable end state the model can prove from its own output — the difference between a loop that terminates and one that spins.
+
+---
+
+[← Symptom → cause → fix](appendix-d-symptom-cause-fix.md) · [Contents](../README.md) · [Sources →](appendix-f-sources.md)

@@ -20,13 +20,14 @@ Everything before this chapter happens inside a session. This is how sessions st
 
 | Flag | Why you would use it |
 | --- | --- |
-| `--permission-mode <mode>` | Start in `default` (alias `manual`), `plan`, `acceptEdits`, `auto`, `dontAsk`, or `bypassPermissions`. A `-p` run with no mode starts in Manual v2.1.302+: whatever nothing pre-approves is denied, so pass this or `--allowedTools`. → Ch. 05 |
+| `--permission-mode <mode>` | Start in `default` (alias `manual`), `plan`, `acceptEdits`, `auto`, `dontAsk`, or `bypassPermissions`. A `-p` run with no mode starts in Manual v2.1.302+: whatever nothing pre-approves is denied, so pass this or `--allowedTools`. → Ch. [05](05-permission-modes-and-the-sandbox-ladder.md) |
 | `--model <alias\|id>` | `sonnet` · `opus` · `haiku` · `fable` or a full ID |
-| `--effort <level>` | One session at a chosen effort level — `low` to `max`, or `ultracode` (`xhigh` with Ultracode on, v2.1.203+). → Ch. 28 |
+| `--effort <level>` | One session at a chosen effort level — `low` to `max`, or `ultracode` (`xhigh` with Ultracode on, v2.1.203+). → Ch. [28](28-effort-thinking-and-fast-mode.md) |
 | `--fallback-model` | Automatic fallback when the primary is overloaded or unavailable; takes a comma-separated chain tried in order |
 | `--add-dir <path>` | Grant file access beyond the working directory |
-| `--allowedTools` / `--disallowedTools` | Per-run permission rules. **Essential for unattended loops.** |
+| `--allowedTools` / `--disallowedTools` | Per-run permission rules. **Essential for unattended loops.** Pass the list as one quoted, comma-separated value: `"Read,Edit,Bash(npm test *)"` |
 | `--permission-prompts none` | In print mode, deny permission prompts instead of routing them to an SDK host or `--permission-prompt-tool` — for runs nobody can answer v2.1.259+ |
+| `--allow-account-switch` | With `-p` and `--resume` or `--continue`: go on with a session that another account or API key started, instead of stopping v2.1.341+ |
 | `--tools` | Restrict which built-in tools exist at all this session. On macOS, Linux, and WSL the default set leaves out `Glob` and `Grep`; naming either here brings them back. |
 | `--output-format` | `text` · `json` · `stream-json` |
 | `--json-schema` | Validated JSON output matching a schema you supply |
@@ -34,14 +35,14 @@ Everything before this chapter happens inside a session. This is how sessions st
 | `--max-budget-usd <n>` | **Stop after spending this much.** The cheapest insurance in the CLI — but **print mode only**, so it bounds `claude -p` runs and does nothing in an interactive session. Subagent spend counts against the cap, and once it is reached new subagents fail with `Budget limit reached` and running background ones are stopped v2.1.217+. |
 | `--append-system-prompt` | Append text to the system prompt — survives compaction, unlike chat instructions |
 | `--system-prompt` / `--system-prompt-file` | Replace the system prompt entirely |
-| `--agents <json>` | Define subagents inline without files. → Ch. 13 |
+| `--agents <json>` | Define subagents inline without files. → Ch. [13](13-subagents.md) |
 | `--agent <name>` | Run the whole session _as_ a named agent |
 | `--mcp-config` / `--strict-mcp-config` | Load MCP servers from a file; ignore all others |
 | `--settings <path\|json>` | Point at a settings file or inline JSON |
 | `--setting-sources user,project` | Load only the scopes you name |
 | `--session-id <uuid>` | Pin a session ID — makes automation resumable by construction |
 | `--fork-session` | Resume into a new session ID rather than reusing the original |
-| `--worktree [name]` / `-w` | Run in a git worktree, named if you name it; `-w '#123'` or a PR URL branches the worktree from that pull request. Add `--tmux` to launch it in its own tmux session. → Ch. 23 |
+| `--worktree [name]` / `-w` | Run in a git worktree, named if you name it; `-w '#123'` or a PR URL branches the worktree from that pull request. Add `--tmux` to launch it in its own tmux session. → Ch. [23](23-parallel-sessions.md) |
 | `--name <name>` | Name the session up front, so `--resume` lists workstreams instead of timestamps |
 | `--bg` / `--background` | Start as a background agent and return immediately |
 | `--verbose` | Full turn-by-turn output. On while developing a script, off in production. |
@@ -54,7 +55,7 @@ Everything before this chapter happens inside a session. This is how sessions st
 | Command | Effect |
 | --- | --- |
 | `claude doctor` | Read-only installation and settings diagnostics, including whether the API is reachable v2.1.331+. The in-session `/doctor` is the one that fixes things. |
-| `claude mcp …` | Configure MCP servers. → Ch. 15 |
+| `claude mcp …` | Configure MCP servers. → Ch. [15](15-mcp.md) |
 | `claude plugin` | Manage plugins |
 | `claude setup-token` | Long-lived OAuth token for CI and scripts |
 | `claude agents` | Agent view — monitor and dispatch parallel background sessions. `--json` prints them for scripts; `--permission-mode`, `--model`, `--effort`, and `--agent` set defaults for sessions you dispatch from it. |
@@ -78,7 +79,26 @@ claude -p "List all API endpoints" --output-format json
 claude -p "Analyze this log file" --output-format stream-json --verbose
 ```
 
-A `-p` run still creates a resumable session unless you pass `--no-session-persistence`. Interactive-only affordances — multiple-choice questions, plan approval — are disabled in `-p`, so a run cannot hang waiting for a human.
+A `-p` run still creates a resumable session unless you pass `--no-session-persistence`. Interactive-only affordances — multiple-choice questions, plan approval — are disabled in `-p`, so a run cannot hang waiting for a human. When background work starts another turn, `result` holds only the last turn’s text and the earlier answers sit in `earlier_results` (v2.1.353); read them all with `jq -r '.earlier_results[]?, .result'`.
+
+## Exit 0 does not mean the work is done
+
+The exit code says whether _the run_ failed, not whether _the task_ happened. Two failures became visible in December 2026: a skill or command that cannot build its prompt (v2.1.346) and an action auto mode could not check (v2.1.337) now end with exit code 1. A **refused** command does not. Claude Code notes it under `permission_denials`, sets `is_error: false`, and exits 0.
+
+So check the result, not the claim:
+
+```
+rm -f report.md   # an old file must not pass the check
+
+claude -p "Write report.md from data.csv" \
+  --permission-mode acceptEdits \
+  --output-format json > run.json || exit 1
+
+jq -r '.permission_denials[]?.tool_input.command // empty' run.json  # what was refused
+test -s report.md || { echo "FAILED: report.md is missing"; exit 1; }
+```
+
+Test for something only this run could have produced. Do not fail the job just because `permission_denials` has entries: Claude is often refused once, finds another way, and finishes the work.
 
 > **Key — The unattended-run starting point**
 >
@@ -92,3 +112,7 @@ A `-p` run still creates a resumable session unless you pass `--no-session-persi
 > ```
 >
 > Five bounds on one command: a machine-checked stop condition, a classifier on every action, an explicit tool allowlist, a turn cap, and a spend cap. Remove any one and you have an unbounded process holding your credentials. Prefer an exact allowlist and no classifier? Swap `--permission-mode auto` for `dontAsk`: anything the allowlist does not cover is refused.
+
+---
+
+[← Slash commands: the complete map](08-slash-commands-the-complete-map.md) · [Contents](../README.md) · [CLAUDE.md →](10-claude-md.md)

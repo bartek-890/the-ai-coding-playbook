@@ -28,13 +28,13 @@ Before your first keystroke, a measurable amount of your context window is alrea
 
 ## The instruction budget
 
-The tax is not only tokens. Practitioners peg reliable instruction-following for frontier thinking models at roughly **150–200 discrete instructions** — a rule of thumb, not a published measurement; see Appendix F. Claude Code’s own system prompt spends about **50** of them before your file is read. Every line you add to `CLAUDE.md` dilutes the others — which is why a bloated rules file does not produce a more obedient agent, it produces a less obedient one. Chapter 10 covers the fix.
+The tax is not only tokens. Practitioners peg reliable instruction-following for frontier thinking models at roughly **150–200 discrete instructions** — a rule of thumb, not a published measurement; see [Appendix F](appendix-f-sources.md). Claude Code’s own system prompt spends about **50** of them before your file is read. Every line you add to `CLAUDE.md` dilutes the others — which is why a bloated rules file does not produce a more obedient agent, it produces a less obedient one. Chapter [10](10-claude-md.md) covers the fix.
 
 ## Four cuts, in order of payoff
 
 1. **Disconnect MCP servers you are not using this week**
 
-   Every connected server costs tool names at startup, and a chatty server costs far more. Deferred schema loading already helps enormously — Anthropic measured the same pattern on the API side cutting upfront tool tokens from ~77K to ~8.7K, an **85% reduction** (Appendix F, which also marks how far that number travels) — but names are not free either. Disconnect rather than deny.
+   Every connected server costs tool names at startup, and a chatty server costs far more. Deferred schema loading already helps enormously — Anthropic measured the same pattern on the API side cutting upfront tool tokens from ~77K to ~8.7K, an **85% reduction** ([Appendix F](appendix-f-sources.md), which also marks how far that number travels) — but names are not free either. Disconnect rather than deny.
 
 2. **Hide manual-only skills from the startup index**
 
@@ -46,7 +46,7 @@ The tax is not only tokens. Practitioners peg reliable instruction-following for
 
 4. **Cut `CLAUDE.md` to what cannot be inferred**
 
-   Target under 200 lines; the lean shape is closer to 60. The one-minute test: if a competent new contributor could work it out from the repo in a minute, it does not belong in the file. → Ch. 10
+   Target under 200 lines; the lean shape is closer to 60. The one-minute test: if a competent new contributor could work it out from the repo in a minute, it does not belong in the file. → Ch. [10](10-claude-md.md)
 
 > **Warning — The monorepo trap**
 >
@@ -72,3 +72,7 @@ Two flags exist for the cases where the harness is the problem:
 - **claude --setting-sources user** — Load only the scopes you name (user / project / local)
 
 `--safe-mode` is the first move when Claude starts behaving strangely and you suspect your own configuration. If the behaviour disappears, bisect your settings; if it persists, it is the model or the task.
+
+---
+
+[← The agentic loop](01-the-agentic-loop.md) · [Contents](../README.md) · [The context window →](03-the-context-window.md)

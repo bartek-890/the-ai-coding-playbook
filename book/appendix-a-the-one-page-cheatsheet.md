@@ -43,9 +43,9 @@ claude -p "…" --output-format json
 ### Defaults worth knowing
 
 - **Permission mode** — auto (v2.1.284); `claude -p` starts Manual
-- **Model** — Opus 5.5 on every plan (v2.1.280)
-- **Effort** — medium on Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2
-- **Window** — 1M tokens; auto-compact ~967K; idle compact after ~1 h
+- **Model** — Opus 5.6 (v2.1.354); Enterprise: Opus 5.5 until allowed
+- **Effort** — medium on Opus 5.6, Sonnet 5.6, Haiku 5.5, Fable 5.2
+- **Window** — 1M tokens; auto-compact ~367K; idle compact after ~1 h
 - **Search** — Glob/Grep absent on macOS/Linux/WSL; Bash `find`/`grep`
 
 ### The scoped prompt
@@ -87,6 +87,7 @@ Plan first.
 - **4** — --allowedTools allowlist
 - **5** — sandbox / container tier
 - **6** — commit before you start
+- **7** — check the result; exit 0 proves nothing
 
 ### Stop rules
 
@@ -94,3 +95,7 @@ Plan first.
 - **3 failed prompts** — abandon the session
 - **8 Stop-hook blocks in a row** — Claude Code overrides
 - **3 / 20 classifier blocks** — auto mode falls back
+
+---
+
+[← The prompt library](31-the-prompt-library.md) · [Contents](../README.md) · [The lean CLAUDE.md skeleton →](appendix-b-the-lean-claude-md-skeleton.md)

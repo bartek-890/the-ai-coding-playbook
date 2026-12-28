@@ -16,7 +16,7 @@ A skill is a markdown file whose body loads _only when used_. That single proper
 | Personal | `~/.claude/skills/<name>/SKILL.md` | All your projects |
 | Project | `.claude/skills/<name>/SKILL.md` | This project only |
 | Plugin | `<plugin>/skills/<name>/SKILL.md` | Where the plugin is enabled |
-| MCP server | Served by the server — appears as `/<server>:<skill>` | Where the server is connected. Beta, v2.1.332 — see below |
+| MCP server | Served by the server — appears as `/<server>:<skill>` | Where the server is connected — see below |
 
 On a name clash, enterprise overrides personal overrides project, and any of them overrides a bundled skill. Nested `.claude/skills/` directories below your working directory load when Claude touches files there; a clashing nested skill appears under a directory-qualified name like `/apps/web:deploy`, and Claude picks the variant matching the files it is working on. Claude Code watches these directories and picks up edits within seconds — **no restart needed.**
 
@@ -57,7 +57,7 @@ All fields are optional; only `description` is genuinely recommended. v2.1.218+ 
 | `allowed-tools` | Tools usable without a permission prompt during the invoking turn. The grant clears on your next message. |
 | `disallowed-tools` | Tools removed while the skill is active — e.g. `AskUserQuestion` for a background loop. |
 | `model` · `effort` | Override for the rest of the current turn; not saved to settings. `model` applies when **you** run the skill with `/name`; when Claude loads it on its own the session keeps its model v2.1.330. With `context: fork`, `effort` sets the forked subagent’s level. |
-| `context: fork` + `agent` | Run the skill’s content **as a subagent’s prompt**, in an isolated window. → Ch. 13 |
+| `context: fork` + `agent` | Run the skill’s content **as a subagent’s prompt**, in an isolated window. → Ch. [13](13-subagents.md) |
 | `background` | With `context: fork`, `false` makes the invoking turn wait for the result. v2.1.218+ forked skills run in the background by default. |
 | `paths` | Globs limiting when the skill auto-activates. |
 | `hooks` | Hooks scoped to this skill’s lifetime. |
@@ -121,11 +121,12 @@ There is **no separate sub-skill primitive.** A `SKILL.md` body is just instruct
 
 Reach for orchestration when a workflow has clean reusable stages (fetch → draft → polish → review) that are each useful standalone. Pick a **subagent** when a stage benefits from a fresh context — a review pass gains from not being close to the draft. Pick an **inline Skill call** when it benefits from continuity — a rewrite pass gains from the context already built up.
 
-## Skills from MCP servers (beta)
+## Skills from MCP servers
 
-An MCP server can now ship skills alongside its tools — the instructions for using the tools travel with them. A skill’s name is `<server>:<skill>`, so a `pdf` skill on a server named `docs` is `/docs:pdf report.pdf`; connectors and plugin servers add a prefix (`claude_ai_Docs:pdf`, `plugin_my-plugin_docs:pdf`). Find them with `/` or `/skills`. v2.1.332; the docs state v2.1.331+.
+An MCP server can now ship skills alongside its tools — the instructions for using the tools travel with them. A skill’s name is `<server>:<skill>`, so a `pdf` skill on a server named `docs` is `/docs:pdf report.pdf`; connectors and plugin servers add a prefix (`claude_ai_Docs:pdf`, `plugin_my-plugin_docs:pdf`). Find them with `/` or `/skills`. Out of beta since v2.1.353.
 
-- **Availability.** On with `/login` on Pro, Max, and Ultra; off on Team and Enterprise until the organisation enables Skills over MCP (connectors) or sets `disableDirectMcpSkills: false` in managed settings (other servers). Terminal and local Desktop sessions only — not cloud sessions, `claude -p`, GitHub Actions, the Agent SDK, cloud providers, or a custom `ANTHROPIC_BASE_URL`. The model must be Fable, or Opus 4.8, Sonnet 5, Haiku 5.5 or later.
+- **Availability.** On with `/login` on Pro, Max, and Ultra, and with an API key. Off on Team and Enterprise until the organisation enables Skills over MCP (connectors) or sets `disableDirectMcpSkills: false` in managed settings (other servers); on a cloud provider an administrator turns them on. They work in the terminal, VS Code, local Desktop sessions, and cloud sessions you start at claude.ai/code — not in `claude -p`, GitHub Actions, the Agent SDK, or behind a custom `ANTHROPIC_BASE_URL`. The model must be Fable, or Opus 4.8, Sonnet 5, Haiku 5.5 or later.
+- **The default flips on 21 January 2027.** From then these skills are on for Team and Enterprise as well, unless the organisation has a compliance setting such as zero data retention. To keep them off, an Owner selects **Keep disabled** for Skills over MCP and an administrator sets `disableDirectMcpSkills: true`, both before that date.
 - **What does not apply.** The server supplies the content, so Claude Code ignores `allowed-tools`, `disallowed-tools`, `hooks`, `model`, `effort`, `context`, `agent`, `background`, `shell`, and `paths`; `!` commands do not run, `@` references are not attached, and `${CLAUDE_PROJECT_DIR}` is not substituted. Supporting files arrive as MCP resources.
 - **Approval.** In auto mode the classifier decides whether a skill loads, without reading it. In Manual or `acceptEdits` you get a prompt; **Allow this version** skips it until the server changes the skill. Rules are per server: `Skill(mcp__docs__*)` in `deny`, `ask`, or `allow` (`allow` only in user or managed settings, for servers you added yourself), or `Skill(docs:pdf)` for one skill.
 
@@ -138,7 +139,7 @@ An MCP server can now ship skills alongside its tools — the instructions for u
 - **`skillOverrides`** (settings, or the `/skills` menu — `Space` cycles, `Esc` saves to `settings.local.json`) sets a skill per name without editing its `SKILL.md`: `"on"`, `"name-only"` (name listed, description hidden), `"user-invocable-only"` (hidden from Claude, still in `/`), `"off"`. It does not apply to plugin skills — use `/plugin`.
 - **`/skill-doctor`** v2.1.261+ shows what each skill costs in context and how often it is used, and flags the ones never invoked. Every listed skill taxes every turn; prune the expensive, unused ones first.
 - **`/reload-skills`** re-scans the skill directories if a new skill does not show up; after compaction it re-sends the full skill list to Claude.
-- **`!` commands bypass `PreToolUse`.** A skill’s inline `` !`command` `` runs while the skill renders, so a guard you wrote as a `PreToolUse` hook never sees it. Add the same script to the **`PreSkillShellCommand`** hook (v2.1.332; matcher `Bash|PowerShell`, `onFailure: "block"`). It can only refuse — never approve or rewrite. A failed injected command aborts the whole invocation. `disableSkillShellExecution: true` turns inline shell off for user, project, plugin, and added-directory skills. → Ch. 14
+- **`!` commands bypass `PreToolUse`.** A skill’s inline `` !`command` `` runs while the skill renders, so a guard you wrote as a `PreToolUse` hook never sees it. Add the same script to the **`PreSkillShellCommand`** hook (v2.1.332; matcher `Bash|PowerShell`, `onFailure: "block"`). It can only refuse — never approve or rewrite. A failed injected command aborts the whole invocation. `disableSkillShellExecution: true` turns inline shell off for user, project, plugin, and added-directory skills. → Ch. [14](14-hooks.md)
 
 ## Troubleshooting
 
@@ -149,3 +150,7 @@ An MCP server can now ship skills alongside its tools — the instructions for u
 | Description appears cut short | You are over the 1,536-character listing budget across `description` + `when_to_use`. `/doctor` estimates the listing’s cost; `skillListingBudgetFraction` raises the budget, `skillOverrides` frees it. |
 | Skill missing in a cloud session | Cloud and Cowork sessions do not read `~/.claude/skills/`. Commit it to the repo’s `.claude/skills/` or ship it in a plugin. |
 | A skill named `computer-use` stops loading | On a Mac with computer use enabled the name is reserved v2.1.332; a startup notice asks you to rename yours. |
+
+---
+
+[← Rules, imports, and auto memory](11-rules-imports-and-auto-memory.md) · [Contents](../README.md) · [Subagents →](13-subagents.md)

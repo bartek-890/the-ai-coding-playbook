@@ -6,7 +6,7 @@ The first character of your input changes what the whole line means. Five of the
 
 ## `/` — commands and skills
 
-Start with `/` to run a built-in command, a bundled skill, a skill you wrote, or one a plugin contributed. Type `/` alone for the full menu, or `/` plus letters to filter. There is no distinction in the menu between a command and a skill; both are things you invoke by name. A command is recognised only at the start of the message, but you can stack up to six skills — `/skill-a /skill-b do XYZ` loads both and hands the trailing text to each — and typing `/` mid-prompt completes names. → Ch. 08, 12
+Start with `/` to run a built-in command, a bundled skill, a skill you wrote, or one a plugin contributed. Type `/` alone for the full menu, or `/` plus letters to filter. There is no distinction in the menu between a command and a skill; both are things you invoke by name. A command is recognised only at the start of the message, but you can stack up to six skills — `/skill-a /skill-b do XYZ` loads both and hands the trailing text to each — and typing `/` mid-prompt completes names. → Ch. [08](08-slash-commands-the-complete-map.md), [12](12-skills.md)
 
 ## `!` — shell mode
 
@@ -37,7 +37,7 @@ Two habits that compound: use tab-completion rather than typing paths from memor
 
 ## `\` + `Enter` — the portable newline
 
-Works in every terminal, needs no configuration. See Chapter 6 for the four alternatives.
+Works in every terminal, needs no configuration. See Chapter [6](06-keyboard-shortcuts.md) for the four alternatives.
 
 ## `:` — emoji shortcodes v2.1.217+
 
@@ -64,4 +64,8 @@ tests still pass. Paste the test output.
 Plan first — do not edit anything until I approve.
 ```
 
-Every element earns its place: two shell commands establish ground truth, two file mentions replace an exploratory search, an explicit touch/do-not-touch list bounds the blast radius, and a named check closes the loop. This block reappears in Chapter 31 as a reusable template.
+Every element earns its place: two shell commands establish ground truth, two file mentions replace an exploratory search, an explicit touch/do-not-touch list bounds the blast radius, and a named check closes the loop. This block reappears in Chapter [31](31-the-prompt-library.md) as a reusable template.
+
+---
+
+[← Keyboard shortcuts](06-keyboard-shortcuts.md) · [Contents](../README.md) · [Slash commands: the complete map →](08-slash-commands-the-complete-map.md)

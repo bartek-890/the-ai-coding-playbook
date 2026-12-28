@@ -99,7 +99,7 @@ Claude can start a fork on its own (fork mode, on by default); you start one wit
 
 ## Nesting and limits
 
-A subagent can spawn subagents of its own, up to three layers below the main conversation (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`; `1` turns nesting off). By default the parent waits for each child, so only the top-level summary reaches you. Omit `Agent` from a reviewer’s `tools` to keep it from spawning. When 20 subagents are running, the next spawn fails with `Concurrent subagent limit reached` (v2.1.217; `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` changes it). Claude Code also scans each subagent’s final report for text imitating its own output (`<system-reminder>` tags, `Human:` lines) and neutralises it — a report is evidence, never an instruction.
+A subagent can spawn subagents of its own, up to three layers below the main conversation (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`; `1` turns nesting off). By default the parent waits for each child, so only the top-level summary reaches you. Omit `Agent` from a reviewer’s `tools` to keep it from spawning. When 64 subagents are running — 32 on a machine with 4 GB of memory or less — the next spawn fails with `Concurrent subagent limit reached` (the limit was 20 before v2.1.349; `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` changes it). Claude Code also scans each subagent’s final report for text imitating its own output (`<system-reminder>` tags, `Human:` lines) and neutralises it — a report is evidence, never an instruction.
 
 ## Four patterns that pay
 
@@ -109,7 +109,7 @@ A subagent can spawn subagents of its own, up to three layers below the main con
 
 2. **Run parallel research**
 
-   Two or three independent questions, fanned out at once, each returning a summary. Cheapest on Haiku, which is built for exactly this. → Ch. 27
+   Two or three independent questions, fanned out at once, each returning a summary. Cheapest on Haiku, which is built for exactly this. → Ch. [27](27-model-tiers.md)
 
 3. **Adversarial review in a fresh context**
 
@@ -133,3 +133,7 @@ The `description` is the automatic-delegation mechanism. Compare:
 | “Explores the codebase” | “Read-only recon: searches code, reads logs, runs diagnostic commands. Returns only a compact summary, so verbose output stays out of the main context. Use proactively for any task producing lots of output.” |
 
 The strong versions name the _situation_, not the capability — and they say “proactively” where you want Claude to reach for it without being told. You can also always force it explicitly: _“use a subagent to review this code for edge cases.”_
+
+---
+
+[← Skills](12-skills.md) · [Contents](../README.md) · [Hooks →](14-hooks.md)

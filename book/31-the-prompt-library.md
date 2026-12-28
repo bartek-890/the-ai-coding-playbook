@@ -11,7 +11,7 @@ _VI · Prompts · Chapter 31_
 | **Show, don’t describe** | Paste files, attach mockups, link references. Material the agent can look at beats prose it has to interpret. “Match this file” resolves in one shot what a paragraph of stylistic adjectives will not. |
 | **State the outcome, not the mistake** | “Use the real API response for every field” beats “don’t add placeholder data”. A model satisfies a negative instruction by avoiding the named failure, which can still miss the goal; naming the outcome closes the gap. |
 | **“Act as” framing** | “Act as a security reviewer” shifts the _kind_ of scrutiny you get back from generic to role-specific. |
-| **Ask it to think before it codes** | One sentence — “think through approaches before writing anything” — measurably improves complex-task output. For _more_ reasoning, turn the dial rather than the wording: “think hard” is ordinary prompt text, while `/effort` (or `ultrathink` for one turn) actually changes it. → Ch. 28 |
+| **Ask it to think before it codes** | One sentence — “think through approaches before writing anything” — measurably improves complex-task output. For _more_ reasoning, turn the dial rather than the wording: “think hard” is ordinary prompt text, while `/effort` (or `ultrathink` for one turn) actually changes it. → Ch. [28](28-effort-thinking-and-fast-mode.md) |
 
 Keep a running list of your agent’s repeat offences and convert each into a positive instruction. That list, not a generic style guide, is what belongs in `CLAUDE.md`.
 
@@ -190,7 +190,7 @@ If every answer is "reversible, contained, cheap to undo", say so in
 one line and proceed without waiting.
 ```
 
-That last line carries as much weight as the questions. A gate that fires on every decision is the slow, deliberate process applied to work that never needed it, and an agent that stops to deliberate about a variable rename has cost you the advantage you delegated for. The prompt is the ergonomic layer, not the boundary — it runs the reasoning while you are watching, and it drifts like every other instruction. The deny and ask rules are what still hold when the session is long and nobody is reading the diff. → Ch. 05
+That last line carries as much weight as the questions. A gate that fires on every decision is the slow, deliberate process applied to work that never needed it, and an agent that stops to deliberate about a variable rename has cost you the advantage you delegated for. The prompt is the ergonomic layer, not the boundary — it runs the reasoning while you are watching, and it drifts like every other instruction. The deny and ask rules are what still hold when the session is long and nobody is reading the diff. → Ch. [05](05-permission-modes-and-the-sandbox-ladder.md)
 
 **P-14 · Goal condition · all three parts present**
 
@@ -258,3 +258,7 @@ Set disable-model-invocation: true — I want to trigger it by hand.
 > **Key — Keep these as snippets, not as memory**
 >
 > The goal/touch/done-when shape works _because_ it is explicit every time. Keep it as a paste-in block — in a text expander, a scratch file, or a skill — instead of retyping it from memory, where details quietly drop. That is the whole argument for rule 10 of the field manual: **codify recurring prompts into reusable skills**, written once and invoked consistently instead of re-explained per session.
+
+---
+
+[← Evals](30-evals.md) · [Contents](../README.md) · [The one-page cheatsheet →](appendix-a-the-one-page-cheatsheet.md)

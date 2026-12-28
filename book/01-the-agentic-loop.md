@@ -28,7 +28,7 @@ A question about your codebase may only gather. A refactor cycles all three repe
 
 > **Note — One nuance that has changed under you**
 >
-> Giving Claude a check is not the same as _instructing_ it to verify. Opus 5 verifies its own work without being told, and Anthropic’s model docs say the same of the Fable models (“skip the verification reminders”). Anthropic’s guidance is now to **remove** the boilerplate you carried over from earlier models — “include a final verification step”, “use a subagent to verify”. On Opus 5 those lines cause over-verification. The check itself still earns its place: a command that returns pass or fail is what closes the loop. The instruction to go looking for one is what has become redundant. → Ch. 27
+> Giving Claude a check is not the same as _instructing_ it to verify. Opus 5 verifies its own work without being told, and Anthropic’s model docs say the same of the Fable models (“skip the verification reminders”). Anthropic’s guidance is now to **remove** the boilerplate you carried over from earlier models — “include a final verification step”, “use a subagent to verify”. On Opus 5 those lines cause over-verification. The check itself still earns its place: a command that returns pass or fail is what closes the loop. The instruction to go looking for one is what has become redundant. → Ch. [27](27-model-tiers.md)
 
 ## Four ways to attach the check
 
@@ -37,9 +37,9 @@ They differ in how much setup they take and how hard they gate the stop.
 | Mechanism | How it gates | Setup cost |
 | --- | --- | --- |
 | **In the prompt** | You ask Claude to run the check and iterate in the same message | Zero. Works on any task today. |
-| `/goal` **condition** | A separate evaluator re-checks after every turn; Claude keeps working until it holds | One line. → Ch. 22 |
-| **Stop hook** | Your script runs and blocks the turn from ending until it passes | A settings entry plus a script. → Ch. 14 |
-| **Reviewer subagent** | A fresh model that never saw the reasoning tries to refute the result | An agent file. → Ch. 13, 23 |
+| `/goal` **condition** | A separate evaluator re-checks after every turn; Claude keeps working until it holds | One line. → Ch. [22](22-the-unattended-run.md) |
+| **Stop hook** | Your script runs and blocks the turn from ending until it passes | A settings entry plus a script. → Ch. [14](14-hooks.md) |
+| **Reviewer subagent** | A fresh model that never saw the reasoning tries to refute the result | An agent file. → Ch. [13](13-subagents.md), [23](23-parallel-sessions.md) |
 
 > **Note — Stop hooks have a ceiling**
 >
@@ -47,7 +47,7 @@ They differ in how much setup they take and how hard they gate the stop.
 
 ## Show the evidence, don’t assert success
 
-Ask Claude to surface the proof rather than the claim: the command it ran and what it returned, the test summary, the screenshot. Reviewing evidence is faster than re-running the verification yourself, and it is the only thing that works for a session you weren’t watching. This matters mechanically as well as psychologically — the `/goal` evaluator (→ Ch. 22) cannot call tools, so a result that never lands in the transcript may as well not exist.
+Ask Claude to surface the proof rather than the claim: the command it ran and what it returned, the test summary, the screenshot. Reviewing evidence is faster than re-running the verification yourself, and it is the only thing that works for a session you weren’t watching. This matters mechanically as well as psychologically — the `/goal` evaluator (→ Ch. [22](22-the-unattended-run.md)) cannot call tools, so a result that never lands in the transcript may as well not exist.
 
 Weak vs. strong task framing
 
@@ -57,9 +57,13 @@ Weak vs. strong task framing
 
 Four extension mechanisms layer on top. None of them changes the gather → act → verify cycle; each changes what is available inside it. Choosing between them is Part III’s job, but the one-line version:
 
-- **SKILLS** — Package a workflow or reference; loads on demand → Ch. 12
-- **SUBAGENTS** — Delegate to a separate context window → Ch. 13
-- **HOOKS** — Run deterministic code at lifecycle events → Ch. 14
-- **MCP SERVERS** — Connect external tools and data → Ch. 15
+- **SKILLS** — Package a workflow or reference; loads on demand → Ch. [12](12-skills.md)
+- **SUBAGENTS** — Delegate to a separate context window → Ch. [13](13-subagents.md)
+- **HOOKS** — Run deterministic code at lifecycle events → Ch. [14](14-hooks.md)
+- **MCP SERVERS** — Connect external tools and data → Ch. [15](15-mcp.md)
 
 The rule of thumb that saves the most grief: **if it must happen every time with zero exceptions, it is a hook.** `CLAUDE.md` instructions and skills are advisory — Claude reads them and generally follows them. Hooks are code, and they run regardless of what the model decides.
+
+---
+
+[← Start here](00-start-here.md) · [Contents](../README.md) · [The startup tax →](02-the-startup-tax.md)

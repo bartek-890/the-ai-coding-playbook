@@ -73,3 +73,7 @@ Rewinding discards a direction. To keep one and try another, `/branch [name]` fo
 > **Key — The one heuristic to keep**
 >
 > A clean session with a better prompt almost always outperforms a long session with accumulated corrections. The session that ships is the one that stopped and corrected course early — not the one that never went wrong.
+
+---
+
+[← Onboarding to an unfamiliar codebase](25-onboarding-to-an-unfamiliar-codebase.md) · [Contents](../README.md) · [Model tiers →](27-model-tiers.md)

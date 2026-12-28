@@ -15,7 +15,7 @@ When much of the file reads as irrelevant to the task at hand, the agent discoun
 
 ### Instruction budget
 
-Every instruction dilutes the others. Reliable adherence sits at roughly **150–200 instructions** for frontier thinking models — a practitioner rule of thumb rather than a published measurement (Appendix F) — and Claude Code’s system prompt already spends about **50** before your file loads. Padding `CLAUDE.md` with situational rules burns a finite attention budget on low-value lines.
+Every instruction dilutes the others. Reliable adherence sits at roughly **150–200 instructions** for frontier thinking models — a practitioner rule of thumb rather than a published measurement ([Appendix F](appendix-f-sources.md)) — and Claude Code’s system prompt already spends about **50** before your file loads. Padding `CLAUDE.md` with situational rules burns a finite attention budget on low-value lines.
 
 The through-line: **task-specific content in a file that loads for every task is the problem.**
 
@@ -75,11 +75,11 @@ Four sections and one import. Everything a formatter enforces, the framework doc
 ## Where the rest goes
 
 - **@path IMPORTS** — Organise — but they still load at launch. Not a size fix.
-- **SKILLS** — A domain workflow loaded when the task calls for it → Ch. 12
-- **PATH-SCOPED RULES** — Instructions that load when a matching file is read → Ch. 11
+- **SKILLS** — A domain workflow loaded when the task calls for it → Ch. [12](12-skills.md)
+- **PATH-SCOPED RULES** — Instructions that load when a matching file is read → Ch. [11](11-rules-imports-and-auto-memory.md)
 - **CHILD-DIRECTORY CLAUDE.md** — Scoped to a subtree, loaded on demand
 - **REFERENCE DOCS** — The big architecture map or PRD, out of the always-on file
-- **HOOKS** — Anything that must happen every time, no exceptions → Ch. 14
+- **HOOKS** — Anything that must happen every time, no exceptions → Ch. [14](14-hooks.md)
 
 > **Warning — Don’t use the model as a linter**
 >
@@ -95,6 +95,10 @@ Four sections and one import. Everything a formatter enforces, the framework doc
 | Local | `./CLAUDE.local.md` | You, this project. Gitignore it. |
 
 Claude Code walks _up_ from your working directory, loading `CLAUDE.md` and `CLAUDE.local.md` at every level. Files are **concatenated, not overridden**, ordered filesystem-root-down — so instructions closer to where you launched are read last, and `CLAUDE.local.md` is appended after `CLAUDE.md` at each level. Files in _sub_directories load on demand, when Claude reads a file there.
+
+> **Warning — `CLAUDE_CONFIG_DIR` switches your user file off**
+>
+> Since v2.1.347, setting `CLAUDE_CONFIG_DIR` — a separate settings folder per account, say — means the instructions in `~/.claude` no longer load, and in a script nothing tells you. To keep them, put `@~/.claude/CLAUDE.md` in that folder’s own `CLAUDE.md` and link its `rules` to `~/.claude/rules`.
 
 > **Note — Two practical details**
 >
@@ -142,7 +146,7 @@ Two commands do the pruning you would otherwise do by hand:
 
 2. **Start from a skeleton**
 
-   Either the shape above, Appendix B, or `npx leanharness`, which installs a 60-line skeleton plus the checklist, skills, and subagents that keep it honest.
+   Either the shape above, [Appendix B](appendix-b-the-lean-claude-md-skeleton.md), or `npx leanharness`, which installs a 60-line skeleton plus the checklist, skills, and subagents that keep it honest.
 
 3. **Port only what survives the one-minute test**
 
@@ -157,3 +161,7 @@ Two commands do the pruning you would otherwise do by hand:
    Run `/context all` and check the **Memory files** list (`/memory` lists them too, `AGENTS.md` included). If it is not there, Claude cannot see it, and no amount of rewriting will help.
 
 Two cases where you should not bother: a harness that is already tuned (you will get a list of skipped files and nothing else), and a monorepo with per-package rule files (nested files stay your job).
+
+---
+
+[← The CLI](09-the-cli.md) · [Contents](../README.md) · [Rules, imports, and auto memory →](11-rules-imports-and-auto-memory.md)

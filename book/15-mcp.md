@@ -26,6 +26,8 @@ In JSON configuration the `type` field accepts `streamable-http` as an alias for
 
 Already have the server’s JSON? `claude mcp add-json <name> '<json>'` takes it as is. To keep a token out of your shell history and process list, pipe it instead — `cat server.json | claude mcp add-json demo -` (v2.1.327; run it outside a Claude Code session).
 
+`claude mcp add --web <name> <https url>` adds the server to your claude.ai account as a connector instead (v2.1.330+; v2.1.332+ on Team and Enterprise). It then follows your account rather than this machine, and your local configuration does not change.
+
 ## Scopes and precedence
 
 | Scope | Loads in | Shared | Stored in |
@@ -54,15 +56,21 @@ Project-scoped servers from `.mcp.json` require approval before use — a checke
 - **RESOURCES** — Reference with @server:resource in a prompt
 - **PROMPTS** — Exposed as slash commands: /mcp__server__prompt
 - **CHANNELS** — Push events into a live session — see below
-- **SKILLS** — Beta, v2.1.332: the server’s own instructions, as /<server>:<skill> → Ch. 12
+- **SKILLS** — The server’s own instructions, as /<server>:<skill> → Ch. [12](12-skills.md)
 
 `/mcp` manages connections and runs OAuth flows; `claude mcp login <name>` does it from the command line. An MCP tool call still running after two minutes moves to a background task rather than blocking the session; `CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS` changes the threshold, `0` turns it off.
 
 ## Tasks and elicitation: servers that run long and ask back
 
 - **MCP tasks** (terminal, v2.1.319). A server can run a long job itself — a report export, a build — and hand back a task instead of blocking. Claude keeps working, the footer shows `1 MCP task`, and when the job ends the result goes to Claude, not the transcript; ask Claude for it. `/tasks` lists the task; select it and press `x` to stop it. A task on a remote server keeps running after you exit — `claude --resume` the same session to follow it again; a stdio server’s process dies with Claude Code, so stop its tasks first. Tasks need an HTTP or stdio server connected on protocol revision 2026-07-28 and are on for terminal, Agent SDK, and GitHub Actions sessions.
-- **Elicitation.** A server can stop mid-task and ask you for structured input — **form** mode (fields the server defines) or **URL** mode (open a link for a sign-in that finishes in the browser). No configuration; the dialog just appears. To auto-answer without a dialog, use the `Elicitation` hook. → Ch. 14 In `claude -p` and SDK runs nobody can answer, so Claude Code asks the server to cancel the task.
+- **Elicitation.** A server can stop mid-task and ask you for structured input — **form** mode (fields the server defines) or **URL** mode (open a link for a sign-in that finishes in the browser). No configuration; the dialog just appears. To auto-answer without a dialog, use the `Elicitation` hook. → Ch. [14](14-hooks.md) In `claude -p` and SDK runs nobody can answer, so Claude Code asks the server to cancel the task.
 - **The client moved.** Claude Code runs MCP on SDK 2.0 (the v1 client is gone; `MCP_SDK_GENERATION=v1` now means a compatibility mode, v2.1.323), and negotiates the newer protocol revision with servers that support it. A server that does shows a **Protocol** row on its `/mcp` page.
+
+## Events: a server that can wake Claude
+
+A server can offer **events**, such as a finished build, and Claude can subscribe to one and start working when it arrives. This is an opt-in public beta (v2.1.345+): start with `CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude` on a Pro, Max, or Ultra login, in a local terminal session with Code Mode off, then ask for it in plain words — “subscribe to `build.finished` for main”. It works with servers you add to Claude Code on protocol revision 2026-07-28, not yet with claude.ai connectors, and not in `bypassPermissions` or `dontAsk`.
+
+Claude stops reacting after 20 responses without a message from you; `/tasks` ends a subscription. An event can carry text someone else wrote, and Claude acts on it with your current permissions while you are away, so subscribe only to servers you trust.
 
 ## The cost, and how to keep it down
 
@@ -74,7 +82,7 @@ Every connected server costs tool names at startup. Schemas are deferred by defa
 
 > **Warning — MCP servers run outside every sandbox tier below the runtime**
 >
-> Each server is code you run alongside Claude Code. Anthropic does not security-audit third-party servers. Gate them with permission rules, prefer servers you wrote or trust, and remember that `/sandbox` does not cover them — only `@anthropic-ai/sandbox-runtime`, a container, or a VM does. → Ch. 05
+> Each server is code you run alongside Claude Code. Anthropic does not security-audit third-party servers. Gate them with permission rules, prefer servers you wrote or trust, and remember that `/sandbox` does not cover them — only `@anthropic-ai/sandbox-runtime`, a container, or a VM does. → Ch. [05](05-permission-modes-and-the-sandbox-ladder.md)
 
 ## Channels: the outside world knocking
 
@@ -107,3 +115,7 @@ Requires v2.1.80+; permission relay — approving tool use from your phone — r
 > **Warning — Check the sender, not the room**
 >
 > In group chats `message.from.id` and `message.chat.id` are different fields. Allowlisting the _room_ means anyone in that group can prompt-inject your session. And permission relay means anyone who can reply through the channel can approve tool use — turn it on only when every allowlisted sender is someone you would hand the keyboard.
+
+---
+
+[← Hooks](14-hooks.md) · [Contents](../README.md) · [Plugins →](16-plugins.md)

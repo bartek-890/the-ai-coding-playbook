@@ -71,10 +71,14 @@ Two ways to stop relying on remembering:
 }
 ```
 
-Exit `2` blocks the turn from ending and hands stderr to Claude as the reason. Remember the ceiling: Claude Code overrides after **8 consecutive blocks** with no tool call between them; `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` raises it. Option A is a model judging the transcript, so name the test command in the condition and let it hit `exit 0`; Option B is a script, so it cannot be talked into “looks done”. → Ch. 22
+Exit `2` blocks the turn from ending and hands stderr to Claude as the reason. Remember the ceiling: Claude Code overrides after **8 consecutive blocks** with no tool call between them; `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` raises it. Option A is a model judging the transcript, so name the test command in the condition and let it hit `exit 0`; Option B is a script, so it cannot be talked into “looks done”. → Ch. [22](22-the-unattended-run.md)
 
 ## Related habits worth the same discipline
 
 - **Ask for tests as each feature is built**, not at the end. End-to-end tests earn the most — they simulate a real user path and catch what users would actually hit.
 - **Once tests exist, refactor on a schedule.** Every few sessions, pause feature work and ask for a cleanup pass. Generated code accumulates mess faster than handwritten code; the suite makes cleanup safe.
 - **Tell it to keep modules small.** Left alone, an agent piles code into one file. Small files are easier for you to review and easier for the _next session’s_ agent to work with — future context is a resource you are either saving or spending now.
+
+---
+
+[← Spec-first: let Claude interview you](19-spec-first-let-claude-interview-you.md) · [Contents](../README.md) · [The debugging escalation ladder →](21-the-debugging-escalation-ladder.md)

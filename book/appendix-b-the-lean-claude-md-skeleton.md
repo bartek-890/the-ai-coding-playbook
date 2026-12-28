@@ -50,4 +50,8 @@ verbose tool output.
 
 > **Note — Audit it once it is filled in**
 >
-> Run `/doctor prompt-audit` (v2.1.283+) on the finished file. It flags instructions written for older models, stale paths and commands, and contradictions across your instruction files, and changes nothing until you approve. → Ch. 10
+> Run `/doctor prompt-audit` (v2.1.283+) on the finished file. It flags instructions written for older models, stale paths and commands, and contradictions across your instruction files, and changes nothing until you approve. → Ch. [10](10-claude-md.md)
+
+---
+
+[← The one-page cheatsheet](appendix-a-the-one-page-cheatsheet.md) · [Contents](../README.md) · [The ten-file harness →](appendix-c-the-ten-file-harness.md)

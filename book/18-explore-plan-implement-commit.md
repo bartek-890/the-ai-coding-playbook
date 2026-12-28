@@ -67,7 +67,7 @@ Plan mode _feels_ like the tools are hard-locked. They are not. Reverse-engineer
 
 > **Warning — The read-only promise is behavioural, not sandboxed**
 >
-> If you need a hard guarantee that nothing is written — an untrusted repo, a destructive tool — reach for OS-level sandboxing or permission rules, not plan mode alone. → Ch. 05
+> If you need a hard guarantee that nothing is written — an untrusted repo, a destructive tool — reach for OS-level sandboxing or permission rules, not plan mode alone. → Ch. [05](05-permission-modes-and-the-sandbox-ladder.md)
 
 ## The DIY alternative
 
@@ -80,4 +80,8 @@ Because the mechanism is a prompt plus a markdown file, you can approximate it w
 | Approval | Built-in approve / reject UI on exit | You read and edit the file yourself |
 | Best for | The standard flow — one keystroke, built-in gate | Full transparency; a plan that outlives the session |
 
-The only thing DIY cannot cheaply replicate is the approval UI. Everything else — the plan, the phased prompt — is reproducible with a file and a good prompt. Chapter 19 is the DIY route taken seriously.
+The only thing DIY cannot cheaply replicate is the approval UI. Everything else — the plan, the phased prompt — is reproducible with a file and a good prompt. Chapter [19](19-spec-first-let-claude-interview-you.md) is the DIY route taken seriously.
+
+---
+
+[← settings.json](17-settings-json.md) · [Contents](../README.md) · [Spec-first: let Claude interview you →](19-spec-first-let-claude-interview-you.md)

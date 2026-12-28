@@ -9,13 +9,17 @@ The more permission dialogs you click through, the less you read them. Two separ
 | Mode | Runs without asking | Best for |
 | --- | --- | --- |
 | `default`<br>(shown as “Manual”; `manual` is an accepted alias) | Reads inside the working directory and other no-approval tools, such as starting a subagent | Getting started, sensitive work |
-| `acceptEdits` | Reads, file edits, common filesystem commands (`mkdir`, `touch`, `mv`, `cp`) | Iterating on code you are reviewing |
+| `acceptEdits` | Reads, file edits, common filesystem commands (`mkdir`, `touch`, `cp`). **Not `mv`**, which asks every time since v2.1.340 | Iterating on code you are reviewing |
 | `plan` | Reads, plus classifier-approved commands when auto mode is available | Exploring before changing |
 | `auto` | Everything, with a classifier running background safety checks | Long tasks, prompt fatigue |
 | `dontAsk` | Only pre-approved tools — everything else is refused, not prompted (an installed mod can still approve some calls) | Locked-down CI and scripts |
 | `bypassPermissions` | Everything, no checks | Isolated containers and VMs **only** |
 
 `Shift+Tab` cycles mid-session. From `auto` the first press lands on `default`; the cycle then runs `default` → `acceptEdits` → `plan`, with `bypassPermissions` and `auto` slotting in after `plan` only where enabled, and `dontAsk` never in it. At startup, use `--permission-mode <mode>`. Two shortcuts into auto without cycling: **Yes, and switch to auto mode** on a Bash prompt (v2.1.247+) and **Yes, and use auto mode** at plan approval.
+
+> **Warning — The `mv` that quietly doesn’t run**
+>
+> Anthropic’s permission-modes page still lists `mv` among the commands `acceptEdits` approves. The v2.1.340 changelog says it asks before every `mv`, and the changelog is right: on v2.1.358 a `claude -p` run in `acceptEdits`, told to rename one file, was refused three times out of three and still exited 0. Where nobody can answer, add the rule `Bash(mv *)`. → Ch. [09](09-the-cli.md)
 
 **Which mode you start in.** Since v2.1.284, interactive terminal and VS Code sessions start in `auto` on every plan and provider when nothing says otherwise; before that it was Pro, Max, Ultra, and Team only. The order is the flag, then `permissions.defaultMode`, then the built-in default. `auto` and `bypassPermissions` written into _project_ settings are ignored — put them in `~/.claude/settings.json`. A model auto mode does not support starts the session in Manual, and managed `permissions.disableAutoMode: "disable"` removes auto for an organisation. `claude -p` and Agent SDK runs with no mode start in Manual (v2.1.302+): whatever nothing pre-approves is denied. Because the default is now a classifier — a model, not a rule — the deny and ask rules below stop being advanced configuration: what must never happen belongs there, or in a hook.
 
@@ -25,17 +29,17 @@ The more permission dialogs you click through, the less you read them. Two separ
 
 ## How a tool call is actually resolved
 
-The mode is the last thing consulted, not the first. Claude Code walks a fixed sequence and stops at the first layer that answers.
+The mode is the last thing consulted, not the first. Claude Code walks a fixed sequence, and among the rules the first match wins.
 
 | # | Layer | What it can answer |
 | --- | --- | --- |
-| 1 | `PreToolUse` hook | allow · deny · ask · defer — and it can rewrite the arguments |
+| 1 | `PreToolUse` hook | allow · deny · ask · defer — and it can rewrite the arguments. Its `allow` skips the prompt but not the `deny` and `ask` rules below |
 | 2 | `permissions.deny` | Blocked outright, in every mode |
-| 3 | `permissions.allow` | Runs with no prompt |
-| 4 | `permissions.ask` | Escalates to you even where the mode would not have |
+| 3 | `permissions.ask` | Escalates to you even where the mode would not have, and even when a narrower `allow` also matches |
+| 4 | `permissions.allow` | Runs with no prompt |
 | 5 | The permission mode | The baseline from the table above |
 
-Two consequences are worth writing into a settings file. Deny is evaluated _before_ the mode, so a deny rule still blocks under `bypassPermissions` — the mode people reach for when the prompts get annoying. And `ask` is a first-class rule in the same file, not a hook trick. Deny is for doors nobody should open unattended; ask is for doors that need a hand on them but not a weld.
+Three consequences are worth writing into a settings file. Deny is evaluated _before_ the mode, so a deny rule still blocks under `bypassPermissions` — the mode people reach for when the prompts get annoying. `ask` is a first-class rule in the same file, not a hook trick. And because ask is checked _before_ allow, a broad ask cannot be punctured by a specific allow: with `Bash(git push *)` in `ask`, `Bash(git push origin docs)` in `allow` still prompts. Specificity does not matter; order does. (Editions up to 2026.11 printed these two rows the wrong way round.) Deny is for doors nobody should open unattended; ask is for doors that need a hand on them but not a weld.
 
 ```
 {
@@ -64,8 +68,9 @@ Auto mode is not “yes to everything”. A separate classifier model reviews ea
 - It blocks history-destroying git operations by default: `git reset --hard`, `git checkout -- .`, `git clean -fd`, `git stash drop`.
 - It blocks a recursive forced delete whose target is an unresolved shell variable, because it reads the conversation and never sees command output. Naming the literal path clears it.
 - **Boundaries you state in chat are enforced.** Say “don’t push until I review” and the classifier blocks matching actions even where default rules allow them — until you lift it.
-- **It needs a supported model.** On the Anthropic API: Opus 4.6+, Sonnet 4.6+, Haiku 5.5, and the Fable models; on Bedrock, Agent Platform, and Foundry only Sonnet 5+, Opus 4.7+, Haiku 5.5, and Fable. Otherwise the session starts in Manual.
-- **Who reviews.** On a direct Anthropic API connection the server checks actions inside the session’s own model requests (rolling out since v2.1.271), so there are no separate classifier calls to pay for. Otherwise Claude Code sends its own, by default to Sonnet 5 (`CLAUDE_CODE_AUTO_MODE_MODEL` picks another, v2.1.302+), and on Enterprise, API, and cloud-provider accounts they count as usage. `/status` shows `Auto mode server`.
+- **It needs a supported model.** Opus 4.6+, Sonnet 4.6+, Haiku 5.5, and the Fable models, on Bedrock, Agent Platform, and Foundry too since v2.1.328. Otherwise the session starts in Manual.
+- **It checks sandboxed Bash as well.** Since v2.1.345 `autoAllowBashIfSandboxed` approves nothing in auto mode, and hook approvals that come from a skill, command, or agent are ignored; hooks in settings files and plugins still count.
+- **Who reviews.** On a direct Anthropic API connection the server checks actions inside the session’s own model requests (rolling out since v2.1.271), so there are no separate classifier calls to pay for. Otherwise Claude Code sends its own, by default to Sonnet 5 (`CLAUDE_CODE_AUTO_MODE_MODEL` picks another, v2.1.302+), and on Enterprise, API, and cloud-provider accounts they count as usage. `/status` shows `Auto mode server`. If a gateway or proxy strips those server checks, fix it or update **before 16 February 2027**: once the API stops accepting Claude Code’s own classifier requests, auto mode prompts for most actions, or denies them where nobody can answer.
 - **Teach it your infrastructure.** `autoMode.environment` and `autoMode.allow` in `~/.claude/settings.json` — the classifier ignores project settings — always keeping `"$defaults"` in each list. `/auto-mode-setup` drafts entries from your project and recent sessions; `claude auto-mode defaults` prints the built-in rules.
 - **Broad allow rules are dropped on entry** — `Bash(*)`, `Bash(python*)`, package-manager runs, `Agent` and `Monitor` allows — and restored when you leave. Narrow ones like `Bash(npm test)` stay.
 
@@ -73,11 +78,11 @@ Auto mode is not “yes to everything”. A separate classifier model reviews ea
 >
 > The classifier re-reads them from the transcript on every check, so a boundary can be **lost when compaction removes the message that stated it**. For a hard guarantee, write a `permissions.deny` rule instead of saying it out loud.
 
-**Fallback:** if the classifier blocks 3 times in a row or 20 times total, auto mode pauses and normal prompting resumes. Approving the prompted action resumes auto mode. These thresholds are not configurable. In non-interactive `-p` runs there is no prompt to fall back to: the blocked action simply does not run and Claude keeps working — the run is not aborted.
+**Fallback:** if the classifier blocks 3 times in a row or 20 times total, auto mode pauses and normal prompting resumes. Approving the prompted action resumes auto mode. These thresholds are not configurable. In non-interactive `-p` runs there is no prompt to fall back to: the blocked action simply does not run and Claude keeps working — the run is not aborted. An action the classifier _could not check_ is different: since v2.1.337 that run ends with exit code 1.
 
-## Sandboxing: the boundary the kernel enforces
+## Sandboxing: limits the kernel enforces
 
-Claude Code’s OS-level Bash sandbox — Seatbelt on macOS, bubblewrap on Linux and WSL2 — cut permission prompts by about **84%** in Anthropic’s internal usage (Appendix F), and it keeps a prompt-injected agent inside boundaries the kernel enforces. One catch trips nearly everyone: **`/sandbox` wraps Bash only.** `Read`, `Edit`, MCP servers, and hooks stay on the host.
+Claude Code’s OS-level Bash sandbox — Seatbelt on macOS, bubblewrap on Linux and WSL2 — cut permission prompts by about **84%** in Anthropic’s internal usage ([Appendix F](appendix-f-sources.md)), and it limits which files and hosts an ordinary command can reach. Do not lean on it further than that: Anthropic’s docs now say the Bash sandbox **is not a security boundary**, because anyone who can choose the commands Claude runs, for example through a malicious repository, can get around it. For that threat, climb the ladder below. One more catch trips nearly everyone: **`/sandbox` wraps Bash only.** `Read`, `Edit`, MCP servers, and hooks stay on the host.
 
 | Approach | What is isolated | When |
 | --- | --- | --- |
@@ -87,9 +92,15 @@ Claude Code’s OS-level Bash sandbox — Seatbelt on macOS, bubblewrap on Linux
 | Virtual machine | Full OS / kernel separation | Untrusted repos; compliance |
 | Claude Code on the web | Anthropic-managed VM; Git via scoped proxy | No local setup; clone from GitHub into an isolated cloud VM |
 
-## The default that catches people: reads are wide open
+## The default that catches people: most reads are still open
 
-Sandbox **write** access defaults to the working directory plus the session temp directory; since v2.1.326 sandboxed commands also lose write access to some sensitive home folders by default, which `sandbox.filesystem.allowWrite` in user or managed settings can re-allow. Sandbox **read** access defaults to nearly the whole machine — including `~/.aws/credentials` and `~/.ssh/`. There is **no built-in credential deny list.** An empty `credentials` block protects nothing.
+Sandbox **write** access defaults to the working directory plus the session temp directory; since v2.1.326 sandboxed commands also lose write access to some sensitive home folders by default, which `sandbox.filesystem.allowWrite` in user or managed settings can re-allow. Sandbox **read** access still defaults to nearly the whole machine, with one improvement: since v2.1.341 a built-in list hides common credentials from sandboxed commands.
+
+| Hidden by default | Still readable — list it yourself |
+| --- | --- |
+| `~/.ssh` (except `known_hosts`, `allowed_signers`, and public keys), `~/.aws`, `~/.config/gcloud`, `~/.azure`, `~/.okta`, `~/.gnupg`, Vault and Terraform tokens, Claude Code’s own token files | `~/.npmrc`, `~/.kube`, Docker, GitHub CLI, and git-over-HTTPS logins, the macOS Keychain, and environment variables such as `GITHUB_TOKEN` |
+
+Give one path back with `sandbox.filesystem.allowRead`; `sandbox.credentials.preset: "none"` turns the whole list off. The list covers sandboxed commands only — not the `Read` tool, not a command retried outside the sandbox — and it is not applied in some Claude Desktop sessions, nor on Linux and WSL2 with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set. So the `Read(...)` denies below still earn their place.
 
 ```
 {
@@ -100,8 +111,8 @@ Sandbox **write** access defaults to the working directory plus the session temp
     "filesystem": { "denyRead": ["~/"], "allowRead": ["."] },
     "credentials": {
       "files": [
-        { "path": "~/.aws/credentials", "mode": "deny" },
-        { "path": "~/.ssh",              "mode": "deny" }
+        { "path": "~/.npmrc", "mode": "deny" },
+        { "path": "~/.kube",  "mode": "deny" }
       ],
       "envVars": [
         { "name": "GITHUB_TOKEN", "mode": "deny" },
@@ -117,6 +128,8 @@ Sandbox **write** access defaults to the working directory plus the session temp
 ```
 
 Entries in `credentials` also take `"mode": "mask"` (v2.1.221+, honoured only from user and managed settings), which lets a command use a credential without holding it: the command sees a per-session placeholder, and the sandbox proxy swaps in the real value only on requests to hosts you allow. Use `deny` for what a command must never touch, `mask` for what it has to use. File masking works on Linux and WSL; on macOS it falls back to `deny`.
+
+Two newer keys: `sandbox.filesystem.ask` (v2.1.354) holds listed paths back until you approve them on a prompt, and `sandbox.network.allowLocalPorts` (v2.1.352, macOS) opens chosen local ports. A sandboxed command that reaches a host you have not allowed now fails at once and asks you after the turn (v2.1.349), so list the hosts a long run needs up front.
 
 Set both layers: `sandbox.credentials` closes the hole for Bash and its children; `permissions.deny` closes it for the `Read` tool. Deny entries merge across project, user, and managed scopes, and a lower scope cannot loosen a managed deny.
 
@@ -138,3 +151,7 @@ Set both layers: `sandbox.credentials` closes the hole for Bash and its children
 > **Key — Bottom line**
 >
 > Permission rules decide whether a tool runs. The Bash sandbox decides what a running shell can touch. Containers and VMs decide whether the whole agent — including `Read` and MCP — shares your host. Turn on `/sandbox`, deny credential reads, and climb the ladder the moment you remove the human from the approval loop.
+
+---
+
+[← Tools and the permission split](04-tools-and-the-permission-split.md) · [Contents](../README.md) · [Keyboard shortcuts →](06-keyboard-shortcuts.md)

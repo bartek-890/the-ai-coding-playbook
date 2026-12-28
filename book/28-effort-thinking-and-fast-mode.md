@@ -24,15 +24,15 @@ Effort is a _behavioural signal, not a hard cap_. At low effort Claude still thi
 | `medium` | Moderate savings | Day-to-day engineering with a clear scope, such as implementing a feature |
 | `low` | Biggest savings, some capability loss | Quick exchanges where you review every result, and **subagents** — Anthropic names them explicitly |
 
-Availability varies: Fable models, Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5, Sonnet 5, Opus 4.8, and Opus 4.7 support all five levels; Opus 4.6 and Sonnet 4.6 skip `xhigh`; **Haiku 4.5 has no `effort` parameter at all** and returns an error if you send one.
+Availability varies: Fable models, Opus 4.7 and later, Sonnet 5 and later, and Haiku 5.5 support all five levels; Opus 4.6 and Sonnet 4.6 skip `xhigh`; **Haiku 4.5 has no `effort` parameter at all** and returns an error if you send one.
 
-**The default is per model, and it moved.** In Claude Code, Fable 5.2, Opus 5.5, Sonnet 5.5, and Haiku 5.5 all default to `medium`; Opus 4.7 defaults to `xhigh`; the rest (Opus 5, Opus 4.8, Sonnet 5) to `high`. On the Claude API the defaults differ — Fable 5.2 and Sonnet 5.5 default to `high` — so a Claude Code session and your own API call can run the same model at different levels. In Anthropic’s testing Opus 5.5 at `medium` matches or beats Opus 5 at `high`, but at a given level it tends to think more per turn, so do not carry an Opus 5 level over; test your own work at each. Levels you saved before v2.1.280 (the old top-level `effortLevel`) do not apply to Opus 5.5 — it starts at `medium` until you pick a level for it.
+**The default is per model, and it moved.** In Claude Code, Fable 5.2, Opus and Sonnet 5.5 and 5.6, and Haiku 5.5 all default to `medium`; Opus 4.7 defaults to `xhigh`; the rest (Opus 5, Opus 4.8, Sonnet 5) to `high`. On the Claude API two defaults differ — Fable 5.2 and Sonnet 5.5 start at `high` — so a Claude Code session and your own API call can run the same model at different levels. Sonnet 5.6 starts at `medium` in both. In Anthropic’s testing Opus 5.5 at `medium` matches or beats Opus 5 at `high`, but at a given level it tends to think more per turn, so do not carry an Opus 5 level over; test your own work at each. Saved levels do not carry over between versions either: a level you set for Opus 5.5 does not apply to Opus 5.6, and a top-level `effortLevel` in your user settings is ignored for all of these newer models. Each starts at `medium` until you pick a level for it.
 
 > **Note — Precedence, and two names that aren’t levels**
 >
 > `CLAUDE_CODE_EFFORT_LEVEL` wins over everything. Below it: a level picked in the session (`/effort`, the `/model` picker), then `--effort`, then your saved settings (per model, or `effortLevel`), then the model’s default. A skill’s or subagent’s `effort:` frontmatter applies while it runs; `CLAUDE_CODE_SUBAGENT_EFFORT` (v2.1.316) sets the default for subagents and workflow agents that name none. Confirm what you got with `/effort status`. `Enter` in the slider saves a level as your default for that model; `s` applies it to this session only (v2.1.257); `max` is session-only unless set through the environment variable.
 >
-> **`ultracode`** is not a level but a Claude Code setting: with it on, Claude plans a dynamic workflow for each substantive task at whichever effort the session runs. Toggle it in the `/effort` slider (`Tab`) or with `/effort ultracode on|off` (v2.1.284); `--effort ultracode` also starts the session at `xhigh`. Every request then costs more tokens and time. **`ultrathink`** dropped anywhere in a prompt requests deeper reasoning for that one turn without touching the session setting — and on Opus, Sonnet and Haiku 5.5 and Fable 5.2/5.1 it also raises that turn to `xhigh` (v2.1.311). “Think hard” and “think more” are ordinary prompt text, not keywords. `CLAUDE_CODE_DISABLE_ULTRATHINK=1` turns the keyword off.
+> **`ultracode`** is not a level but a Claude Code setting: with it on, Claude plans a dynamic workflow for each substantive task at whichever effort the session runs. Toggle it in the `/effort` slider (`Tab`) or with `/effort ultracode on|off` (v2.1.284); `--effort ultracode` also starts the session at `xhigh`. Every request then costs more tokens and time. **`ultrathink`** dropped anywhere in a prompt requests deeper reasoning for that one turn without touching the session setting — and on Opus and Sonnet 5.5 and later, Haiku 5.5, and Fable 5.2/5.1 it also raises that turn to `xhigh` (v2.1.311). “Think hard” and “think more” are ordinary prompt text, not keywords. `CLAUDE_CODE_DISABLE_ULTRATHINK=1` turns the keyword off.
 
 ## Extended thinking: adaptive versus fixed budget
 
@@ -47,27 +47,29 @@ export CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1
 export MAX_THINKING_TOKENS=8000
 ```
 
-`MAX_THINKING_TOKENS=0` turns thinking off entirely on the Anthropic API on older models, but not on the current ones. **Opus 5.5, Sonnet 5.5, Haiku 5.5, and the Fable models cannot disable thinking under any setting** — the session toggle reads “Thinking can’t be turned off”, and `alwaysThinkingEnabled: false` and `MAX_THINKING_TOKENS=0` have no effect. (On the API, Sonnet 5.5’s nearest equivalent is `between_tools`, accepted at `high` effort or below.) On **Opus 5**, disabling thinking is only accepted at effort `high` or below; at `xhigh` or `max` the request returns a 400, and Claude Code sends `high` instead when thinking is off. Anthropic’s own guidance is to leave thinking on and control cost with a lower effort level instead. There is a correctness reason as well as a cost one: with thinking disabled, Opus 5 occasionally writes a tool call into its text output instead of emitting a proper tool-use block. → Ch. 27
+`MAX_THINKING_TOKENS=0` turns thinking off entirely on the Anthropic API on older models, but not on the current ones. **Opus and Sonnet 5.5 and later, Haiku 5.5, and the Fable models cannot disable thinking in Claude Code under any setting** — the session toggle reads “Thinking can’t be turned off”, and `alwaysThinkingEnabled: false` and `MAX_THINKING_TOKENS=0` have no effect. On **Opus 5**, disabling thinking is only accepted at effort `high` or below; at `xhigh` or `max` the request returns a 400, and Claude Code sends `high` instead when thinking is off. Anthropic’s own guidance is to leave thinking on and control cost with a lower effort level instead. There is a correctness reason as well as a cost one: with thinking disabled, Opus 5 occasionally writes a tool call into its text output instead of emitting a proper tool-use block. → Ch. [27](27-model-tiers.md)
 
 Thinking tokens **bill as output tokens whether or not you ever look at them** — collapsed by default, expandable with `Ctrl+O` (interactive sessions on the Anthropic API receive redacted thinking blocks unless `showThinkingSummaries` is on). That is the direct link to cost: a model at `high` effort with adaptive reasoning can spend tens of thousands of thinking tokens before writing a single word of visible output.
 
 ## Fast mode: paying for latency
 
-A Claude Code setting that runs the same model through a different API configuration prioritising speed. **Not a cheaper or smaller model** — output quality is identical; only arrival speed and per-token price change. Available on Fable 5.2 (v2.1.321) and Opus 5.5; Opus 5 and Opus 4.8 remain research preview.
+A Claude Code setting that runs the same model through a different API configuration prioritising speed. **Not a cheaper or smaller model** — output quality is identical; only arrival speed and per-token price change. Available on Fable 5.2 (v2.1.321) and Opus 5.5; on Opus 5 it is a research preview. **Opus 5.6 has it only on Claude Models on Google Cloud (Anthropic managed)**, not on the Anthropic API or a subscription.
 
 | Model | Fast-mode in / out per MTok | Notes |
 | --- | --- | --- |
 | **Opus 5.5** | $8 / $40 | Up to 2.5× faster. The fast-mode default in v2.1.280+ |
+| Opus 5.6 | $8 / $40 | **Google Cloud (Anthropic managed) only** |
 | Fable 5.2 | $16 / $80 | Needs v2.1.321+. `"fastMode": true` alone does nothing here — run `/fast` while on Fable 5.2 |
 | Opus 5 | $10 / $50 | Was the default in v2.1.219–2.1.279 |
-| Opus 4.8 | $10 / $50 | **Removed 2026-11-30** — see below |
 | Sonnet · Haiku | — | **Not supported.** Enabling fast mode switches you to Opus. |
 
 Each rate is a flat 2× the model’s standard price, and it is flat across the full 1M-token window. Toggle with `/fast` (then `Space`, `Enter`), `/fast on|off`, `Option+O`, or `"fastMode": true`. The VS Code extension has a **Toggle fast mode** command when the model supports it. Turning it off leaves you on the same model — it does not revert; use `/model` for that.
 
-> **Warning — Opus 4.8 fast mode ends on 2026-11-30**
+> **Warning — Fast mode and Opus 5.6 do not mix yet**
 >
-> Fast mode for Opus 4.8 was deprecated 2026-10-30 and is removed 2026-11-30. After that date a session still on Opus 4.8 with fast mode on gets its requests **rejected by the API, not served at standard speed**. Before then: `/model` to Opus 5.5 (v2.1.280+; fast mode stays on), or `/fast off` to stay on 4.8 at standard speed. If a new session still starts on 4.8, something with higher priority than your `/model` choice is setting it. Opus 4.7 has no fast mode at all (removed 2026-07-24); since v2.1.221, switching to it turns fast mode off instead of failing.
+> With fast mode on, new sessions stay on Opus 5.5 instead of moving to 5.6. If you pick Opus 5.6 yourself, it runs at **standard speed even though `/fast` still shows ON**. So choose: `/model claude-opus-5-5` for speed, or `/fast off` and Opus 5.6.
+>
+> Opus 4.8 lost fast mode on 2026-11-30. A session still on it with fast mode on gets its requests **rejected by the API, not served at standard speed**: move to Opus 5.5 or run `/fast off`.
 
 Three operational details that surprise people. On subscription plans, fast mode **draws from usage credits even when you have plan usage remaining** — those tokens do not count against your included usage and bill at the fast rate from the first token; credits must be on (`/usage-credits`), and Team and Enterprise need an Owner to enable the feature first. It has **separate rate limits** from standard speed; when you hit them, fast mode falls back to standard speed on its own, the `↯` icon greys out, and it re-enables after the cooldown — nothing breaks, you just quietly stop paying the premium. And if credits run out, Claude Code retries at standard speed and pricing and turns fast mode off.
 
@@ -85,3 +87,7 @@ Three operational details that surprise people. On subscription plans, fast mode
 - **LONG-HORIZON MIGRATION** — Opus at xhigh, full spec up front, no fast mode
 
 The reasoning behind the second row is worth stating plainly: **paying more per token for identical output makes no sense next to a setting that changes what the model actually produces.** Fast mode buys wall-clock time and nothing else. Spend on it only when your own time is the constraint.
+
+---
+
+[← Model tiers](27-model-tiers.md) · [Contents](../README.md) · [The cost levers →](29-the-cost-levers.md)

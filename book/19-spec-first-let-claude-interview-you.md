@@ -4,7 +4,7 @@ _IV · Flows · Chapter 19_
 
 For anything larger than a single feature, the highest-leverage move is to spend a session producing **no code at all** — just a spec. The spec is the durable artifact; the sessions that consume it are disposable. It also survives compaction, session resets, and your own memory, which none of the alternatives do.
 
-People who switch from prompting one step at a time to handing over a complete design document describe the same discontinuity, and they do not describe it as an improvement in prompting: the same feature comes back at a level of quality that makes the two approaches feel like two different tools. The mechanism is Chapter 3’s. A complete first turn puts every constraint in the window _before_ there is any code to contradict them, near the top edge where recall is strongest, and in a file that gets re-read rather than a message that gets summarised. Drip-feeding does the opposite of all three.
+People who switch from prompting one step at a time to handing over a complete design document describe the same discontinuity, and they do not describe it as an improvement in prompting: the same feature comes back at a level of quality that makes the two approaches feel like two different tools. The mechanism is Chapter [3](03-the-context-window.md)’s. A complete first turn puts every constraint in the window _before_ there is any code to contradict them, near the top edge where recall is strongest, and in a file that gets re-read rather than a message that gets summarised. Drip-feeding does the opposite of all three.
 
 ## The flow
 
@@ -58,8 +58,12 @@ Five decisions belong in the spec, and all five are cheaper to make before the f
 | **Pick a boring stack** | React, Next.js, Tailwind, Supabase, Python. The model has seen enormous amounts of these, so output quality is higher and error rates lower. Boring is a feature. |
 | **Use the official generator** | `npm create vite@latest`, `npx create-next-app`, `rails new`. The generator tracks current conventions; an agent’s training data is a snapshot that was already stale the day a major version shipped. |
 | **Generate the design system first** | If there is a UI, produce the design artifact _before_ the coding agent runs — a file it loads, not a screenshot you describe. |
-| **Keep the always-on config lean** | The spec is per-session context; `CLAUDE.md` loads every turn and gets the opposite treatment. → Ch. 10 |
+| **Keep the always-on config lean** | The spec is per-session context; `CLAUDE.md` loads every turn and gets the opposite treatment. → Ch. [10](10-claude-md.md) |
 
 > **Key — Rent versus purchase**
 >
 > Front-loading context on a complex task does not contradict the lean-config rule. The always-on file stays minimal **because it loads every turn** — that is rent. Per-task context should be as complete as the task demands — that is a one-time purchase. Confusing the two is why people either starve their agent or drown it.
+
+---
+
+[← Explore → Plan → Implement → Commit](18-explore-plan-implement-commit.md) · [Contents](../README.md) · [Test-driven: the red-green loop →](20-test-driven-the-red-green-loop.md)

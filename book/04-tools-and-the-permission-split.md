@@ -34,7 +34,7 @@ The rest are orchestration: `Agent` spawns subagents, `Skill` runs skills, `Work
 | `Skill` | Execute a skill | **Yes** |
 | `Workflow` | Run a dynamic workflow — a script orchestrating many subagents | **Yes** |
 
-`Agent` deserves a note: launching a subagent never prompts, but the subagent’s own tool calls are checked against your permission rules as they happen. A subagent with `Bash` in its list still cannot run an unapproved command silently. And the Asks column is Manual mode: in `auto`, the starting mode since v2.1.284, a classifier answers instead of you (→ Ch. 05).
+`Agent` deserves a note: launching a subagent never prompts, but the subagent’s own tool calls are checked against your permission rules as they happen. A subagent with `Bash` in its list still cannot run an unapproved command silently. And the Asks column is Manual mode: in `auto`, the starting mode since v2.1.284, a classifier answers instead of you (→ Ch. [05](05-permission-modes-and-the-sandbox-ladder.md)).
 
 ## Behaviours that bite
 
@@ -76,6 +76,7 @@ Tool names are the permission vocabulary. The same rule format works in `setting
 | `WebFetch(domain:example.com)` | WebFetch | Domains |
 | `Agent(Explore)` | Agent | Subagent types |
 | `mcp__server__tool` | MCP tools | Server and tool name |
+| `mcp__github__create_pull_request(repo:acme-*)` | One MCP tool, `deny` and `ask` only v2.1.352+ | The value of a parameter |
 | `WebSearch` | WebSearch | Whole tool only — no specifier |
 
 ```
@@ -89,10 +90,16 @@ Tool names are the permission vocabulary. The same rule format works in `setting
 
 Three rules worth memorising: an `Edit(...)` allow **also grants `Read`** on the same path, so you don’t need both; a **bare tool name in `deny`** removes the tool entirely — the official way to switch one off; and a `Write(...)`, `Glob(...)`, or `Grep(...)` rule **with a path never matches** — write `Edit(...)` or `Read(...)` instead. A `Read` deny also blocks `Edit` and `Write` on the same path, new files included (v2.1.228+).
 
+Two edges changed in December 2026. A rule on an **MCP tool’s parameter** must name one tool and works only in `deny` and `ask`; an `allow` written that way is skipped. And **`Bash(rm *)` no longer covers `xargs rm`** (v2.1.347): the piped form now asks, or is refused in `claude -p`, until you add `Bash(xargs rm *)`. The permissions page still describes the old behaviour. The changelog and a test on v2.1.358 do not.
+
 > **Warning — Where deny rules stop**
 >
-> `Read`/`Edit` deny rules also cover file commands Claude Code recognises inside Bash — `cat`, `sed`, `grep` — but not arbitrary subprocesses. A Python script that opens the file itself walks straight past them. OS-level enforcement takes the sandbox. → Ch. 05
+> `Read`/`Edit` deny rules also cover file commands Claude Code recognises inside Bash — `cat`, `sed`, `grep` — but not arbitrary subprocesses. A Python script that opens the file itself walks straight past them. OS-level enforcement takes the sandbox. → Ch. [05](05-permission-modes-and-the-sandbox-ladder.md)
 
 ## MCP tools: names now, schemas on demand
 
 Custom tools arrive via MCP servers, and Claude Code defers their definitions by default: only tool names and server instructions load at startup, and the full schema loads through the built-in `ToolSearch` tool when Claude actually needs one. That default exists because definitions are expensive — Anthropic measured the same deferred-loading pattern on the API side cutting upfront tool tokens from ~77K to ~8.7K. `ENABLE_TOOL_SEARCH=auto:N` loads tools upfront while their definitions stay under N% of the window; `false` loads everything. Run `/context` for the breakdown and `/mcp` for per-server costs.
+
+---
+
+[← The context window](03-the-context-window.md) · [Contents](../README.md) · [Permission modes and the sandbox ladder →](05-permission-modes-and-the-sandbox-ladder.md)

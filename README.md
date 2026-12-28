@@ -23,7 +23,7 @@ It is written for an engineer who has already installed Claude Code, run a few s
 the ceiling: the agent forgets instructions halfway through, ignores `CLAUDE.md`, burns tokens on
 files nobody asked for, or declares work done that is not.
 
-Behaviour was checked against **Claude Code v2.1.332, November 2026**, and version-gated facts
+Behaviour was checked against **Claude Code v2.1.358, December 2026**, and version-gated facts
 carry the release that introduced them. Where this book and your terminal disagree, your terminal
 is right. Every claim's source is listed in [Appendix F](book/appendix-f-sources.md).
 
@@ -133,7 +133,9 @@ Future editions are included in all three: the same links serve the current file
 ## Corrections
 
 Claude Code ships several releases a week, so parts of this will go stale. If you find something
-wrong, or something that used to be true, open an issue or write to **bartkru@pm.me**. Corrections
+wrong, or something that used to be true,
+[open a correction](https://github.com/bartek-890/the-ai-coding-playbook/issues/new?template=correction.yml)
+or write to **bartkru@pm.me**. Corrections
 are credited in the edition that carries them.
 
 The Markdown under `book/` is exported from the book's typesetting source, so a pull request

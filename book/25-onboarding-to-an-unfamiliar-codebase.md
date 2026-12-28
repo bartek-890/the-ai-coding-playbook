@@ -34,7 +34,7 @@ The last one is a deliberate exception to the “be specific” rule. A vague pr
 
 3. **Write what you learned into `CLAUDE.md` — but only the non-obvious parts**
 
-   Run `/init` if there is no file yet: it detects build systems, test frameworks, and code patterns and gives you a foundation. Then apply the one-minute test to everything it generated. A repo that ships an `AGENTS.md` and no `CLAUDE.md` already works: Claude reads `AGENTS.md` as the project instructions (v2.1.277); with both files present, only `CLAUDE.md` is read unless it imports `AGENTS.md`. → Ch. 10
+   Run `/init` if there is no file yet: it detects build systems, test frameworks, and code patterns and gives you a foundation. Then apply the one-minute test to everything it generated. A repo that ships an `AGENTS.md` and no `CLAUDE.md` already works: Claude reads `AGENTS.md` as the project instructions (v2.1.277); with both files present, only `CLAUDE.md` is read unless it imports `AGENTS.md`. → Ch. [10](10-claude-md.md)
 
 4. **`/clear` before you write your first line of code**
 
@@ -49,3 +49,7 @@ The last one is a deliberate exception to the “be specific” rule. A vague pr
 > **Key — Onboarding is a load-bearing use case**
 >
 > Used this way, Claude Code reduces ramp-up time _and_ the load on the engineers who would otherwise answer these questions. No special prompting required — ask directly. It is also the safest possible first week with the tool: read-only, no permission decisions, and every answer is verifiable against the file it names.
+
+---
+
+[← Fan-out](24-fan-out.md) · [Contents](../README.md) · [Recovery →](26-recovery.md)

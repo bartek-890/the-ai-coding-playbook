@@ -32,9 +32,15 @@ For a large migration, the winning move is not a bigger context window — it is
    done | tee migration.log
    ```
 
-   `--allowedTools` is not optional here. An unattended loop with unrestricted Bash is a loop with unrestricted Bash, two thousand times. `claude -p` starts in Manual mode, so anything not allowed is denied; `dontAsk` makes that refusal explicit instead of waiting on a prompt.
+   `--allowedTools` is not optional here. An unattended loop with unrestricted Bash is a loop with unrestricted Bash, two thousand times. `claude -p` starts in Manual mode, so anything not allowed is denied; `dontAsk` makes that refusal explicit instead of waiting on a prompt. Watch two commands a migration tends to need: `mv` asks even in `acceptEdits`, and `Bash(rm *)` does not cover `xargs rm`. Add `Bash(mv *)` or `Bash(xargs rm *)` if the job uses them. → Ch. [05](05-permission-modes-and-the-sandbox-ladder.md)
 
-   `--bare` skips hooks, skills, plugins, MCP servers, auto memory, and `CLAUDE.md` discovery, so every invocation starts fast and behaves the same on any machine; pass what the run needs by flag. It does not read your login either — set `ANTHROPIC_API_KEY`. Anthropic recommends it for scripted calls and plans to make it the default for `-p`. The exit status is part of the contract: 0 on success, non-zero when the run fails (SIGTERM gives 143), so branch on it as the line above does rather than trusting the text.
+   `--bare` skips hooks, skills, plugins, MCP servers, auto memory, and `CLAUDE.md` discovery, so every invocation starts fast and behaves the same on any machine; pass what the run needs by flag. It does not read your login either — set `ANTHROPIC_API_KEY`. Anthropic recommends it for scripted calls and plans to make it the default for `-p`. The exit status is half of the contract: non-zero means the run failed (SIGTERM gives 143), so branch on it as the line above does. Zero does **not** mean the file was migrated — a refused command still exits 0 — and the `OK` in the reply is only a claim. Decide with a check of your own after each file:
+
+   ```
+   grep -q "db.connect" "$file" && echo "$file: FAIL (not migrated)"
+   ```
+
+   → Ch. [09](09-the-cli.md)
 
 4. **Triage the log, then re-run only the failures**
 
@@ -75,3 +81,7 @@ Use `--verbose` while developing the script and turn it off in production. `stre
 > **Key — Why fan-out beats one big session**
 >
 > Each invocation starts with a clean window, so file #1,847 gets the same quality of attention as file #3. A single session attempting the same work accumulates every previous file’s content, hits the lost-in-the-middle problem around the middle of the list, and degrades exactly where you stopped watching.
+
+---
+
+[← Parallel sessions](23-parallel-sessions.md) · [Contents](../README.md) · [Onboarding to an unfamiliar codebase →](25-onboarding-to-an-unfamiliar-codebase.md)

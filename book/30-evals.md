@@ -35,7 +35,7 @@ Cap the pipeline at roughly five: enough to catch regressions, few enough that h
 
 > **Key — You already run one of these**
 >
-> Claude Code’s `/goal` evaluator _is_ custom metric #1 in production: a separate model reading a completion condition and a transcript, returning one of three verdicts — not yet met, met, or impossible — each with a reason. That is LLM-as-a-judge with a hard gate, not a vibes check — and the same property that makes a good `/goal` condition makes a good eval. → Ch. 22
+> Claude Code’s `/goal` evaluator _is_ custom metric #1 in production: a separate model reading a completion condition and a transcript, returning one of three verdicts — not yet met, met, or impossible — each with a reason. That is LLM-as-a-judge with a hard gate, not a vibes check — and the same property that makes a good `/goal` condition makes a good eval. → Ch. [22](22-the-unattended-run.md)
 
 ## A judge prompt you can run today
 
@@ -62,7 +62,7 @@ Reply as JSON:
 {"task_completion":0,"tool_correctness":0,"plan_adherence":1,"notes":"..."}
 ```
 
-Two rules that decide whether the numbers mean anything. Run the judge on a **held-out set**, not the examples you tuned prompts against — otherwise you are measuring memorisation. And **use a cheaper judge tier for volume**, reserving the frontier tier for contested failures: a judge that costs as much as the work defeats the purpose. → Ch. 27
+Two rules that decide whether the numbers mean anything. Run the judge on a **held-out set**, not the examples you tuned prompts against — otherwise you are measuring memorisation. And **use a cheaper judge tier for volume**, reserving the frontier tier for contested failures: a judge that costs as much as the work defeats the purpose. → Ch. [27](27-model-tiers.md)
 
 ## Wiring it into the loop
 
@@ -84,4 +84,8 @@ Two rules that decide whether the numbers mean anything. Run the judge on a **he
 
 > **Warning — Log cost next to quality, always on the same row**
 >
-> **$ per successful task** is the only cost number that cannot lie to you. Tokens per run goes down when the agent gives up early. Cost per run goes down when quality does. Cost per _successful_ task is the metric that catches both — and it is the one that keeps the caching and trimming decisions in Chapter 29 honest.
+> **$ per successful task** is the only cost number that cannot lie to you. Tokens per run goes down when the agent gives up early. Cost per run goes down when quality does. Cost per _successful_ task is the metric that catches both — and it is the one that keeps the caching and trimming decisions in Chapter [29](29-the-cost-levers.md) honest.
+
+---
+
+[← The cost levers](29-the-cost-levers.md) · [Contents](../README.md) · [The prompt library →](31-the-prompt-library.md)

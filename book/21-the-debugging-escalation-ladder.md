@@ -25,7 +25,7 @@ Six rungs, in order. Each is cheaper than the one after it, so climb rather than
 
 3. **Bug keeps returning after “fixes”? Demand a cause list first**
 
-   This forces diagnosis over symptom-patching and usually surfaces the real root cause on the first pass. This is also the rung to raise effort: the 5.5 models and Fable 5.2 default to `medium` in Claude Code, which fits a clear-scope feature, not a bug in code you did not write. Try `/effort high` (or `xhigh` for a flaky test or a schema change with unknown readers), or put `ultrathink` in this one prompt to raise only that turn. → Ch. 28
+   This forces diagnosis over symptom-patching and usually surfaces the real root cause on the first pass. This is also the rung to raise effort: the 5.5 and 5.6 models and Fable 5.2 default to `medium` in Claude Code, which fits a clear-scope feature, not a bug in code you did not write. Try `/effort high` (or `xhigh` for a flaky test or a schema change with unknown readers), or put `ultrathink` in this one prompt to raise only that turn. → Ch. [28](28-effort-thinking-and-fast-mode.md)
 
    ```
    before writing any more code: list every possible cause of this
@@ -57,3 +57,7 @@ Six rungs, in order. Each is cheaper than the one after it, so climb rather than
 | “why is this API so weird?” | “look through `ExecutionFactory`'s git history and summarize how its API came to be” |
 
 The pattern across all three: name the symptom, name the likely location, and name what “fixed” looks like. The third example is the one people forget exists — **git history is context**, and Claude reads it happily.
+
+---
+
+[← Test-driven: the red-green loop](20-test-driven-the-red-green-loop.md) · [Contents](../README.md) · [The unattended run →](22-the-unattended-run.md)

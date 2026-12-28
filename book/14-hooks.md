@@ -16,11 +16,12 @@ Over thirty events fire across a session. These are the ones you will actually c
 | --- | --- | --- |
 | `SessionStart` | Session begins or resumes. Matchers: `startup`, `resume`, `clear`, `compact`, `fork` | No — but stdout is **added to context** |
 | `UserPromptSubmit` | Before Claude processes your prompt | **Yes** — and stdout enters context |
-| `PreSkillShellCommand` v2.1.332 | Before a skill’s inline `` !`command` `` runs while the skill loads | **Yes** — refuse only; it cannot approve or rewrite. `PreToolUse` never fires for these. → Ch. 12 |
+| `PreSkillShellCommand` v2.1.332 | Before a skill’s inline `` !`command` `` runs while the skill loads | **Yes** — refuse only; it cannot approve or rewrite. `PreToolUse` never fires for these. → Ch. [12](12-skills.md) |
 | `PreToolUse` | Before a tool call executes. Matchers: tool names, `mcp__*` | **Yes** — and can rewrite the arguments |
 | `PostToolUse` | After a tool call succeeds | **Yes** — blocks the next action; can rewrite the output |
 | `PostToolUseFailure` | After a tool call fails | No — logging and alerting only |
 | `PermissionRequest` | A permission dialog is about to appear | **Yes** — can allow, deny, or add an allow rule |
+| `Interrupt` v2.1.335 | You press `Esc`, or something else stops the turn. Matchers: `user`, `session`, `system` | No — for logging and clean-up; 30 s timeout |
 | `Stop` | Claude is about to finish responding | **Yes** — the verification gate |
 | `SubagentStart` / `SubagentStop` | A subagent spawns / finishes | Start: no. Stop: **yes** |
 | `PreCompact` / `PostCompact` | Around context compaction | Pre: **yes**. Post: no |
@@ -29,7 +30,7 @@ Over thirty events fire across a session. These are the ones you will actually c
 | `InstructionsLoaded` | A `CLAUDE.md` or rule file loads | No — **the debugging tool for “which rules loaded and why”** |
 | `SessionEnd` | Session terminates | No |
 
-Others exist for narrower needs: `Setup`, `UserPromptExpansion`, `PermissionDenied`, `PostToolBatch`, `MessageDisplay`, `TaskCreated`/`TaskCompleted`, `StopFailure`, `TeammateIdle`, `CwdChanged`, `DirectoryAdded`, `ConfigChange`, `WorktreeCreate`/`WorktreeRemove`, `PreModelSwitch`/`PostModelSwitch` (the pre hook can block a `/model` switch), and the MCP `Elicitation`/`ElicitationResult` pair — `Elicitation` can answer a server’s mid-task question without showing a dialog. → Ch. 15
+Others exist for narrower needs: `Setup`, `UserPromptExpansion`, `PermissionDenied`, `PostToolBatch`, `MessageDisplay`, `TaskCreated`/`TaskCompleted`, `StopFailure`, `TeammateIdle`, `CwdChanged`, `DirectoryAdded`, `ConfigChange`, `WorktreeCreate`/`WorktreeRemove`, `PreModelSwitch`/`PostModelSwitch` (the pre hook can block a `/model` switch), and the MCP `Elicitation`/`ElicitationResult` pair — `Elicitation` can answer a server’s mid-task question without showing a dialog. → Ch. [15](15-mcp.md)
 
 ## Configuration shape
 
@@ -64,6 +65,8 @@ Others exist for narrower needs: `Setup`, `UserPromptExpansion`, `PermissionDeni
 
 Five handler types: `command` (a script), `http` (a POST to a URL), `mcp_tool` (call an MCP tool), `prompt` (ask a model), and `agent` (run a subagent). The `if` condition — available on tool events — narrows a matcher to a specific command pattern without a wrapper script.
 
+Two additions to what a hook receives on stdin. Hook input names the `model` and its `context_window.context_window_size` (v2.1.345) — the model’s full window, not the point where auto-compact runs. And `UserPromptSubmit` gets an `attachments` array for images and documents sent with the prompt (v2.1.348).
+
 ## Matcher rules
 
 | Matcher content | Interpreted as |
@@ -92,7 +95,7 @@ By default a hook that cannot start, times out, or returns invalid output **fail
 - an HTTP hook’s connection fails or the status is not 2xx; an `mcp_tool` hook’s server is down or its tool errors;
 - the hook times out, or its JSON output does not parse or validate.
 
-It has no effect on `Stop`, `SubagentStop`, `TaskCompleted`, `TeammateIdle` — where exit 2 sends Claude back to work and a broken hook cannot be repaired by Claude — or on `async` hooks.
+It has no effect on `Stop`, `SubagentStop`, `TaskCompleted`, `TeammateIdle` — where exit 2 sends Claude back to work and a broken hook cannot be repaired by Claude — or on `async` hooks. One case to plan for: when an `mcp_tool` hook’s server restarts or keeps dropping its connection, Claude Code now retries the hook (v2.1.354), so the tool it calls **may run twice**. Make it safe to repeat.
 
 ## Decision control via JSON
 
@@ -151,7 +154,7 @@ tests does not waive this." >&2
 exit 2
 ```
 
-**Match on evidence that the thing happened, never on the words describing it.** A destructive-command guard has the same failure available in reverse: `git push --force` quoted inside a file you asked Claude to review is not an attempt to push. → Ch. 05, 22
+**Match on evidence that the thing happened, never on the words describing it.** A destructive-command guard has the same failure available in reverse: `git push --force` quoted inside a file you asked Claude to review is not an attempt to push. → Ch. [05](05-permission-modes-and-the-sandbox-ladder.md), [22](22-the-unattended-run.md)
 
 > **Warning — A `prompt` hook with a bare model alias silently never fires**
 >
@@ -159,7 +162,7 @@ exit 2
 
 ## Two debugging facts
 
-- `InstructionsLoaded` logs exactly **which instruction files loaded, when, and why** — `session_start`, `nested_traversal`, `path_glob_match`, `include`, or `compact`. It is the fastest way to find out why a path-scoped rule is not firing. It does not fire for an `AGENTS.md` that Claude reads through the **Project instructions** setting — only for one a `CLAUDE.md` imports or symlinks to. → Ch. 10
+- `InstructionsLoaded` logs exactly **which instruction files loaded, when, and why** — `session_start`, `nested_traversal`, `path_glob_match`, `include`, or `compact`. It is the fastest way to find out why a path-scoped rule is not firing. It does not fire for an `AGENTS.md` that Claude reads through the **Project instructions** setting — only for one a `CLAUDE.md` imports or symlinks to. → Ch. [10](10-claude-md.md)
 - `SessionStart` **refires with `source: "compact"`** after compaction, which is how you re-inject context that compaction dropped.
 
 > **Note — Path placeholders**
@@ -173,3 +176,7 @@ Finally: **Claude can write hooks for you.** “Write a hook that runs eslint af
 > **Warning — Read where the hooks come from before you trust a folder**
 >
 > Hooks in a settings file — including your own `~/.claude/settings.json` — are held back in an interactive session until you accept the workspace trust dialog, and since v2.1.329 that dialog says **where** the folder’s hooks are declared. Read it: a committed `.claude/settings.json` hook runs shell commands with your full permissions. `claude -p` and SDK sessions never show the dialog and treat the folder as trusted, so hooks committed to a repo you did not write run anyway — start with `--bare`, or pass `--settings '{"disableAllHooks": true}'`.
+
+---
+
+[← Subagents](13-subagents.md) · [Contents](../README.md) · [MCP →](15-mcp.md)

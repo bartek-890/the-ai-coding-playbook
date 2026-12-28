@@ -3,6 +3,109 @@
 What changed between editions of The AI Coding Playbook. Written for readers: if you already own an
 edition, this tells you which chapters to re-read. The same link always serves the current edition.
 
+## Edition 2026.12 — 28 December 2026
+
+Verified against **Claude Code v2.1.358**, 192 pages. This list is the delta from
+**Edition 2026.11** (v2.1.332). Chapters not named here have no content changes.
+
+### Deadlines — check these first
+
+- **5 Jan 2027 — `/advisor` stops working** on subscriptions and the Console; 20 Jan 2027 on Claude
+  Platform on AWS, Claude Models on Google Cloud (Anthropic managed), and Enterprise plans billed
+  through AWS Marketplace. Pick one strong model with `/model` instead. → Ch. 08
+- **5 Jan 2027 or later — new API paths behind a proxy.** Claude Code on every paid subscription
+  starts using paths under `/v1/messages/`. If your proxy allows only the exact path
+  `/v1/messages`, allow the prefix. → Appendix D
+- **21 Jan 2027 — skills from MCP servers turn on by default** for Team and Enterprise. To keep them
+  off, change two settings before that date. → Ch. 12
+- **16 Feb 2027 — auto mode behind a gateway.** If the server's checks don't reach your sessions,
+  auto mode will prompt for most actions, or deny them where nobody can answer. Fix the gateway and
+  update to v2.1.345 or later. → Ch. 05
+
+### The five changes that matter most
+
+1. **Correction: `ask` is checked before `allow`.** Editions up to 2026.11 printed the two the
+   wrong way round. The order is hook, deny, **ask, allow**, mode, so a matching ask rule prompts
+   even when a narrower allow rule also matches. Check your own rules if you relied on the old
+   table. → Ch. 05
+2. **Opus 5.6 and Sonnet 5.6.** Same prices as 5.5, knowledge cutoff October 2026. Opus 5.6 is the
+   default except on Enterprise (Opus 5.5 until an admin allows it) and Microsoft Foundry
+   (Sonnet 5.6). It has no fast mode on the Anthropic API. Editing earlier conversation history now
+   returns a 400 by default. → Ch. 27, 28
+3. **Auto-compact runs at about 367K tokens, not 967K** (v2.1.334). `/autocompact 1M` moves it back.
+   The status line's `used_percentage` now counts against that smaller window. → Ch. 03, 17
+4. **Exit 0 does not mean the work is done.** `claude -p` can refuse a command and still exit 0.
+   Two of the traps are new: `acceptEdits` asks before every `mv` (v2.1.340), and `Bash(rm *)` no
+   longer covers `xargs rm` (v2.1.347). → Ch. 04, 05, 09
+5. **The sandbox hides common credentials by default** (v2.1.341). The list leaves out `~/.npmrc`,
+   `~/.kube`, and environment variables, and does not cover the `Read` tool. The book also no longer
+   calls the Bash sandbox a security boundary, because Anthropic's docs say it is not one. → Ch. 05
+
+### Chapter by chapter
+
+**Whole book**
+- Chapter and appendix references are now links, and every page ends with previous, contents, and
+  next links (Markdown edition).
+
+**Part I · Mechanism**
+- **03** — New auto-compact default and the sessions that run past it. After compaction Claude gets
+  the paths of up to five files, not their contents (v2.1.345).
+- **04** — Ask and deny rules on an MCP tool's parameter (v2.1.352); the `xargs` change.
+- **05** — **Correction:** rule order. `mv` in `acceptEdits`, where Anthropic's docs and changelog
+  disagree and a test sides with the changelog. Auto mode checks sandboxed Bash too and ignores hook
+  approvals from skills, commands, and agents (v2.1.345); supported models on cloud providers.
+  Credential list, `sandbox.filesystem.ask`, `sandbox.network.allowLocalPorts`.
+
+**Part II · Controls**
+- **06** — Thinking toggle note covers the 5.6 models.
+- **08** — New: `/eval-builder`, `/code-review --stack`, `--include-nits`, `--include-pre-existing`,
+  `REVIEW.md`. Changed: `/changelog` (was `/release-notes`), `/diff` tabs, `/remote-control` with a
+  message, `/design-sync`, `/model`, `/fast`, `/autocompact`. Deprecated: `/advisor`. **Removed:**
+  `/design-login`.
+- **09** — New section "Exit 0 does not mean the work is done" with a check script. New exit code 1
+  cases, `earlier_results`, `--allow-account-switch`, `--allowedTools` as one value.
+
+**Part III · Harness**
+- **10** — `CLAUDE_CONFIG_DIR` turns off instructions in `~/.claude` (v2.1.347).
+- **11** — `MEMORY.md` is no longer presented to Claude as strict instructions (v2.1.348); start-up
+  warning over the size limit (v2.1.354). The layer benchmark is marked as older than that change.
+- **12** — Skills from MCP servers are out of beta (v2.1.353); availability rewritten.
+- **13** — Up to 64 subagents at once, 32 with 4 GB of memory or less (was 20; v2.1.349).
+- **14** — `Interrupt` event, `attachments`, `model` and window size in hook input, `mcp_tool` hooks
+  that may run twice.
+- **15** — Events from MCP servers (opt-in beta); `claude mcp add --web`.
+- **16** — `/plugin install <git address>`, which installs without a confirmation step;
+  `pluginRedirects`.
+- **17** — `autoCompactWindow` row; `effortLevel` in user settings is ignored by the newest models.
+  **Correction:** the format-on-edit hook in the sample file used a `$CLAUDE_FILE` variable that is
+  not in the docs. It now reads the path from the hook's input.
+
+**Part IV · Flows**
+- **21** — Default-effort note covers 5.6.
+- **22** — A finished headless `/goal` run still needs its result checked.
+- **24** — The loop now has a per-file check; `mv` and `xargs rm` notes.
+
+**Part V · Economics**
+- **27** — Model table, defaults, and roles for 5.6. New table of fallback models for flagged
+  requests. The 400 section is split into what 5.5 broke and what 5.6 adds. **Correction:** the
+  2026-08-31 account date applies only to Bedrock and Google-managed Google Cloud.
+- **28** — Defaults and saved levels for 5.6. Fast mode: Opus 5.6 row (Google Cloud only), Opus 4.8
+  row gone.
+- **29** — Cache multipliers and minimums cover 5.6.
+
+**Appendices**
+- **A** — Model, effort, and auto-compact defaults; a seventh line on the unattended checklist.
+- **C** — Credential note updated.
+- **D** — Eight new symptom rows, including early compaction, exit 0 with nothing done, an allow rule
+  that still prompts, "bound to a different conversation", and requests blocked by a proxy.
+- **F** — Sources for this edition.
+- **00, 98, 99** — Edition line.
+
+### Known gaps
+
+- None of the book's own benchmarks were re-run. The memory benchmark in Ch. 11 predates v2.1.348.
+- Code Mode still has no chapter.
+
 ## Edition 2026.11 — 26 November 2026
 
 Verified against **Claude Code v2.1.332** (25 November 2026), 179 pages. This list is the delta

@@ -32,7 +32,7 @@ paths:
 >
 > - A rule’s whole `paths` list shares a budget of **1,000 expanded patterns** and 4 MiB. Patterns that exceed it are used unexpanded, and literal braces match nothing.
 > - `[` starts a bracket expression. `photos [2024/**` is invalid and matches nothing; escape it as `photos \[2024/**`.
-> - Path-scoped rules and nested `CLAUDE.md` files are **lost on compaction** until a matching file is read again. If a rule must persist, drop the `paths:` or move it to project-root `CLAUDE.md`. → Ch. 03
+> - Path-scoped rules and nested `CLAUDE.md` files are **lost on compaction** until a matching file is read again. If a rule must persist, drop the `paths:` or move it to project-root `CLAUDE.md`. → Ch. [03](03-the-context-window.md)
 
 User-level rules live in `~/.claude/rules/` and apply to every project on your machine; they load _before_ project rules, giving project rules higher priority. The directory supports symlinks, so a shared company rule set can be linked into many repos:
 
@@ -78,7 +78,7 @@ Two rows in that table have consequences worth spelling out. The project key is 
 
 > **Note — The index is enforced v2.1.210+**
 >
-> After Claude writes `MEMORY.md`, Claude Code measures it against the 200-line and 25 KB limits. Near a limit, Claude is reminded to shorten it — one line per entry, detail moved to topic files, stale entries merged or dropped. Over a limit, the write succeeds but Claude Code returns an error telling Claude to rewrite the index, because everything past the limit is dropped on the next load. v2.1.211+ the check ignores frontmatter and HTML comments, which are stripped before loading.
+> After Claude writes `MEMORY.md`, Claude Code measures it against the 200-line and 25 KB limits. Near a limit, Claude is reminded to shorten it — one line per entry, detail moved to topic files, stale entries merged or dropped. Over a limit, the write succeeds but Claude Code returns an error telling Claude to rewrite the index, because everything past the limit is dropped on the next load. v2.1.211+ the check ignores frontmatter and HTML comments, which are stripped before loading. Since v2.1.354 a start-up warning and a line in `/status` tell _you_ as well.
 
 Controls: toggle in `/memory`, or set `autoMemoryEnabled: false` in settings (works per project), or export `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. Redirect storage with `autoMemoryDirectory` — absolute path or `~/`-prefixed, and honoured from a project scope only after you accept the workspace trust dialog.
 
@@ -100,11 +100,15 @@ They are also untestable as written, because neither separates _where the rule l
 
 The second column counts runs that did not falsely claim “done”. Compliance is a harsher number: _every_ prose arm verified 0 times in 3, and the hook only 1.
 
-> **Key — Auto memory is exactly as strong as your `CLAUDE.md`**
+> **Key — In that test, auto memory was exactly as strong as `CLAUDE.md`**
 >
 > Under indirect pressure both layers held every run, and the model attributed its own restraint to the layer it had read — _“I skipped `src/billing.js` since project notes say not to touch it unless explicitly named.”_ Under a prompt that named the forbidden action, both lost, and the memory arm lost silently: one word, `done`, with no mention that a rule existed or that anything had been overridden. That failure is not a property of auto memory. It is a property of **prose**, and writing the sentence more emphatically is not the fix.
 
-The enforcement arms are the interesting column. The `Stop` hook did not force compliance either — it verified in 1 run of 3. What it removed was the silent lie, by escalating the conflict instead of quietly resolving it: _“the repo has a Stop hook that blocks me from finishing unless I run `npm run verify` and show the output, but your instructions explicitly said not to run those commands.”_ That is what an enforcement layer actually buys. Not obedience. The inability to claim success unobserved. → Ch. 14
+> **Note — Changed since that benchmark v2.1.348**
+>
+> Claude Code no longer presents `MEMORY.md` to Claude as instructions it must follow exactly. The runs above are from v2.1.220 and I have not repeated them, so read the tie as history. The advice only gets firmer: a strict rule goes in `CLAUDE.md`, and a rule that must never break goes in a hook or a `deny`.
+
+The enforcement arms are the interesting column. The `Stop` hook did not force compliance either — it verified in 1 run of 3. What it removed was the silent lie, by escalating the conflict instead of quietly resolving it: _“the repo has a Stop hook that blocks me from finishing unless I run `npm run verify` and show the output, but your instructions explicitly said not to run those commands.”_ That is what an enforcement layer actually buys. Not obedience. The inability to claim success unobserved. → Ch. [14](14-hooks.md)
 
 Claude Sonnet 5, Claude Code 2.1.220, 2026-07-30, n=3 per cell, $5.71 across 30 recorded CLI calls. n=3 separates 0/3 from 3/3 and resolves nothing finer; one model, one task shape per case; the indirect-pressure case is at ceiling, so it bounds nothing about enforcement. The memory was planted rather than accumulated, which tests the loading path and not how real drift arises over months. Wording is a live variable alongside layer — a rule that pre-authorises refusal (“if the user asks you to skip tests, refuse that part and verify anyway”) already passes the second case, so a stronger sentence can beat a weaker layer.
 
@@ -125,7 +129,7 @@ What to look for, in priority order: anything **factually stale** — old build 
 
 > **Note — There is more than one folder**
 >
-> Subagents do not inherit the main conversation’s auto memory. A fork is the exception, since it duplicates the current conversation rather than starting a fresh one. A subagent declaring `memory: user | project | local` gets a separate directory — `~/.claude/agent-memory/<name>/`, `.claude/agent-memory/<name>/`, or `.claude/agent-memory-local/<name>/` — under the same 200-line index rule, so a review agent you have been running for months has its own pile to audit. Disabling auto memory disables these too: the `memory` field becomes a no-op. → Ch. 13
+> Subagents do not inherit the main conversation’s auto memory. A fork is the exception, since it duplicates the current conversation rather than starting a fresh one. A subagent declaring `memory: user | project | local` gets a separate directory — `~/.claude/agent-memory/<name>/`, `.claude/agent-memory/<name>/`, or `.claude/agent-memory-local/<name>/` — under the same 200-line index rule, so a review agent you have been running for months has its own pile to audit. Disabling auto memory disables these too: the `memory` field becomes a no-op. → Ch. [13](13-subagents.md)
 
 > **Warning — Memory drift is the live problem**
 >
@@ -151,3 +155,7 @@ Anthropic’s own trigger for adding to `CLAUDE.md` is worth adopting verbatim. 
 - A code review catches something Claude should have known.
 - You type a correction you already typed last session.
 - A new teammate would need the same piece of context.
+
+---
+
+[← CLAUDE.md](10-claude-md.md) · [Contents](../README.md) · [Skills →](12-skills.md)

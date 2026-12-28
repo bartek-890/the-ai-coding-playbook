@@ -21,3 +21,7 @@ Written as hand-set HTML and rendered to PDF by a headless browser — no word p
 - **TECHNICAL TYPE** — Geist Mono, ligatures off
 - **PAGE** — A4, 146mm text column
 - **PAPER AND INK** — #F5F1E8 · #1C1A17 · #BC0100
+
+---
+
+[← Sources](appendix-f-sources.md) · [Contents](../README.md) · [Last thing →](98-last-thing.md)

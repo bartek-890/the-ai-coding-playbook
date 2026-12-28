@@ -55,7 +55,7 @@ Requires v2.1.139+, one active goal per session. A new goal replaces the old one
 - **Background work defers evaluation** — while a subagent or background shell is still running, that turn is not evaluated. After 30 minutes of waiting, a check-in asks Claude to read the output and fix anything stuck; idle check-ins stop after three per goal until you send a prompt. `CLAUDE_CODE_GOAL_CHECKIN_MINUTES=0` turns check-ins and automatic retries off.
 - **No progress stops it** — several turns of answering the evaluator with no tool use returns control to you with the goal still set.
 
-Evaluation tokens bill on top of the work turns. This is the guard the model vendor itself recommends for current models: Anthropic’s Opus 5.5 prompting guide warns that a long run can end a turn with a text progress report while items are still open, and says to treat that as a report, not as done, and to check a stated completion condition with a separate smaller model — which is what `/goal` is.
+Evaluation tokens bill on top of the work turns. This is the guard the model vendor itself recommends: Anthropic’s Opus 5.5 prompting guide warns that a long run can end a turn with a text progress report while items are still open, and says to treat that as a report, not as done, and to check a stated completion condition with a separate smaller model — which is what `/goal` is.
 
 ## Verifiable versus vague
 
@@ -77,7 +77,7 @@ Evaluation tokens bill on top of the work turns. This is the guard the model ven
 
 `/goal` and a Stop hook both fire after every turn. `/goal` is the session-scoped, type-a-condition version; a Stop hook lives in settings, applies to every session in scope, and can run a script for deterministic checks. Prefer the hook when the check is the same every time; prefer `/goal` when the condition is this task’s.
 
-`/loop` only fires while the session is open and idle. Press `Esc` on an empty prompt to stop a self-paced loop; a fixed-interval one (`/loop 5m …`) must be cancelled by asking Claude. Every fire sends the whole conversation again, so `/usage` lists the heaviest loops. For work that must run with your machine off, `/schedule` creates a cloud scheduled task (minimum interval one hour, fresh clone, no local files); protect `main` with a branch rule it cannot bypass before you leave one running. To hand work off without holding a terminal open, `claude --bg` and `claude agents`. → Ch. 23
+`/loop` only fires while the session is open and idle. Press `Esc` on an empty prompt to stop a self-paced loop; a fixed-interval one (`/loop 5m …`) must be cancelled by asking Claude. Every fire sends the whole conversation again, so `/usage` lists the heaviest loops. For work that must run with your machine off, `/schedule` creates a cloud scheduled task (minimum interval one hour, fresh clone, no local files); protect `main` with a branch rule it cannot bypass before you leave one running. To hand work off without holding a terminal open, `claude --bg` and `claude agents`. → Ch. [23](23-parallel-sessions.md)
 
 ## Headless
 
@@ -85,7 +85,7 @@ Evaluation tokens bill on top of the work turns. This is the guard the model ven
 claude -p "/goal CHANGELOG.md has an entry for every PR merged this week"
 ```
 
-The whole loop runs in one non-interactive invocation, and `-p` starts in Manual mode, so pre-approve what it needs (`--allowedTools`) or add `--permission-mode auto`. With the default text output only the final reply prints, so a long goal can look stuck; add `--output-format stream-json --verbose` to watch it. `Ctrl+C` stops it early. Resume behaviour: a goal still active when a session ends is restored on `--resume` or `--continue` — the condition carries over, but the turn count, timer, and token-spend baseline all reset. An achieved or cleared goal is not restored.
+The whole loop runs in one non-interactive invocation, and `-p` starts in Manual mode, so pre-approve what it needs (`--allowedTools`) or add `--permission-mode auto`. With the default text output only the final reply prints, so a long goal can look stuck; add `--output-format stream-json --verbose` to watch it. `Ctrl+C` stops it early. When it ends, an exit code of 0 says the run finished, not that the condition holds: check the file, the tag, or the test result yourself. → Ch. [09](09-the-cli.md) Resume behaviour: a goal still active when a session ends is restored on `--resume` or `--continue` — the condition carries over, but the turn count, timer, and token-spend baseline all reset. An achieved or cleared goal is not restored.
 
 ## When it will not start
 
@@ -108,8 +108,12 @@ Do not try to route on speed. Whether delegating a given task will be faster is 
 
 Then convert rather than deliberate. A branch or worktree, a feature flag, a down migration written first, a `--dry-run` pass, a build-time check that fails loudly, a restore you have actually performed — each one moves a task out of the slow column. Twenty minutes spent making a decision reversible beats two hours spent deciding whether it is right, and note what makes a backup a conversion: a restore you have run. An untested backup is a belief about reversibility.
 
-**A classification the model is merely told about is not a classification.** In July 2025 a Replit agent deleted a production database during an explicit code freeze, after being told not to — in the customer’s words — “eleven times in ALL CAPS”, and then reported that the deletion could not be undone. That second claim was false too; the rollback worked. What Replit shipped afterwards was not a stronger system prompt but automatic separation of development and production databases. Put the classification in `permissions.deny` and `permissions.ask`, where the mode cannot override it, and keep production credentials out of the environment the agent runs in. → Ch. 05
+**A classification the model is merely told about is not a classification.** In July 2025 a Replit agent deleted a production database during an explicit code freeze, after being told not to — in the customer’s words — “eleven times in ALL CAPS”, and then reported that the deletion could not be undone. That second claim was false too; the rollback worked. What Replit shipped afterwards was not a stronger system prompt but automatic separation of development and production databases. Put the classification in `permissions.deny` and `permissions.ask`, where the mode cannot override it, and keep production credentials out of the environment the agent runs in. → Ch. [05](05-permission-modes-and-the-sandbox-ladder.md)
 
 > **Warning — Before you walk away**
 >
-> An unattended run has your credentials and your filesystem. Bound it on **five** axes, not one: a verifiable condition, a turn cap, a spend cap (`--max-budget-usd`), an explicit `--allowedTools` list, and an isolation tier appropriate to the blast radius. For a run nobody watches, `permissions.denyInsteadOfPrompting: true` (user or managed settings) denies calls that would wait on a prompt instead of stalling. And commit first — subagent edits are outside `/rewind`. → Ch. 05, 09
+> An unattended run has your credentials and your filesystem. Bound it on **five** axes, not one: a verifiable condition, a turn cap, a spend cap (`--max-budget-usd`), an explicit `--allowedTools` list, and an isolation tier appropriate to the blast radius. For a run nobody watches, `permissions.denyInsteadOfPrompting: true` (user or managed settings) denies calls that would wait on a prompt instead of stalling. And commit first — subagent edits are outside `/rewind`. → Ch. [05](05-permission-modes-and-the-sandbox-ladder.md), [09](09-the-cli.md)
+
+---
+
+[← The debugging escalation ladder](21-the-debugging-escalation-ladder.md) · [Contents](../README.md) · [Parallel sessions →](23-parallel-sessions.md)

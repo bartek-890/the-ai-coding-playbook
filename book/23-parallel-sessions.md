@@ -31,7 +31,7 @@ cd ../proj-oauth   && claude --name oauth
 cd ../proj-cleanup && claude --name cleanup
 ```
 
-Each session has its own working tree, its own branch (`worktree-<name>`), and its own context. They cannot overwrite each other’s edits, which is the failure that makes naive parallel sessions worse than serial ones. A fresh worktree has no gitignored files: list `.env` and the like in a `.worktreeinclude` at the repo root and Claude Code copies them into every worktree it creates (use `worktree.symlinkDirectories` for big directories, not the include file). A subagent can also take `isolation: worktree` in frontmatter to get the same guarantee automatically. → Ch. 13
+Each session has its own working tree, its own branch (`worktree-<name>`), and its own context. They cannot overwrite each other’s edits, which is the failure that makes naive parallel sessions worse than serial ones. A fresh worktree has no gitignored files: list `.env` and the like in a `.worktreeinclude` at the repo root and Claude Code copies them into every worktree it creates (use `worktree.symlinkDirectories` for big directories, not the include file). A subagent can also take `isolation: worktree` in frontmatter to get the same guarantee automatically. → Ch. [13](13-subagents.md)
 
 > **Note — Name your sessions**
 >
@@ -124,8 +124,12 @@ correctness, concurrency, data durability, and injection over style.
 | `claude logs <id>` | Recent output without attaching |
 | `claude stop` · `respawn` · `rm` | Stop, restart with conversation intact, or remove from the list |
 
-Each background session draws on your plan independently, and a dispatched one keeps running with the terminal closed. Parallel runs multiply tokens: subagents, workflow agents, and agent teammates each send their own requests, and `/usage` shows the split. → Ch. 29
+Each background session draws on your plan independently, and a dispatched one keeps running with the terminal closed. Parallel runs multiply tokens: subagents, workflow agents, and agent teammates each send their own requests, and `/usage` shows the split. → Ch. [29](29-the-cost-levers.md)
 
 > **Warning — Parallelism multiplies mistakes as readily as output**
 >
 > Three sessions running unattended against the same repo without worktrees will produce a merge conflict at best and a silently lost edit at worst. Isolate first, then parallelise. And keep the review session’s context _clean_ — a reviewer that has been told how the code was written is no longer independent.
+
+---
+
+[← The unattended run](22-the-unattended-run.md) · [Contents](../README.md) · [Fan-out →](24-fan-out.md)
